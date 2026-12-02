@@ -1,240 +1,314 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Анализ урока по КСП</title>
+<title>Сабақ талдау / Анализ урока</title>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <style>
-:root{--bg:#eef2f7;--card:rgba(255,255,255,.75);--ink:#1d2433;--mut:#64708a;--acc:#1f6feb;--ok:#1a9b5b;--mid:#d89a00;--bad:#d64545;--line:#d9e0ea}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#e9f0fb,#f6f3ec)}
-header{padding:18px 16px 6px;max-width:980px;margin:auto}h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+:root{--card:rgba(255,255,255,.78);--ink:#1d2433;--mut:#64708a;--acc:#1f6feb;--ok:#1a9b5b;--mid:#d89a00;--bad:#d64545;--line:#d9e0ea}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#e9f0fb,#f6f3ec);min-height:100vh}
+header{padding:16px 14px 4px;max-width:980px;margin:auto;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+h1{font-size:21px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+.lg{display:flex;border:1px solid var(--acc);border-radius:10px;overflow:hidden;flex:0 0 auto}.lg button{border-radius:0;padding:7px 11px;background:#fff;color:var(--acc)}.lg button.on{background:var(--acc);color:#fff}
 main{max-width:980px;margin:auto;padding:10px 12px 60px;display:grid;gap:14px}
 .card{background:var(--card);backdrop-filter:blur(10px);border:1px solid #fff;border-radius:16px;padding:16px;box-shadow:0 6px 24px rgba(30,50,90,.07)}
-h2{font-size:17px;margin:0 0 10px}.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;margin-right:8px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:18px 0 6px}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;margin-right:8px}
 textarea,input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
-textarea{min-height:120px;resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 160px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.row>*{flex:1 1 170px}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--acc);color:#fff}
 button.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}button.red{background:var(--bad)}button:disabled{opacity:.45;cursor:default}
-video{width:100%;max-height:340px;background:#111;border-radius:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
-.stat{background:#fff;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
-#live{max-height:180px;overflow:auto;background:#fff;border-radius:10px;padding:10px;font-size:14px;margin-top:10px}
-#live .t{color:var(--mut);font-size:12px;margin-right:6px}
-.it{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}
-.dot{flex:0 0 12px;height:12px;border-radius:50%;margin-top:5px}
-.ok{background:var(--ok)}.mid{background:var(--mid)}.bad{background:var(--bad)}
-.mut{color:var(--mut);font-size:13px}.shots{display:flex;gap:6px;overflow:auto}.shots img{height:90px;border-radius:8px}
-#ai{white-space:pre-wrap;background:#fff;border-radius:10px;padding:12px}
-.hide{display:none}details summary{cursor:pointer;color:var(--acc);font-weight:600}
-@media print{body{background:#fff}.noprint,header p{display:none}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.stat{background:#fff;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:21px}.stat span{color:var(--mut);font-size:12px}
+.box{max-height:200px;overflow:auto;background:#fff;border-radius:10px;padding:10px;font-size:14px;margin-top:10px}
+.it{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}
+.dot{flex:0 0 12px;height:12px;border-radius:50%;margin-top:5px}.ok{background:var(--ok)}.mid{background:var(--mid)}.bad{background:var(--bad)}
+.mut{color:var(--mut);font-size:13px}.hide{display:none}
+.bar{height:10px;border-radius:6px;background:#dde4ee;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.sp{font-weight:600;font-size:12px;padding:1px 6px;border-radius:6px;margin-right:6px}.sT{background:#e3edff;color:#1f6feb}.sS{background:#e4f6ec;color:#1a9b5b}
+.grow{background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;border-left:4px solid var(--mid)}
+.sc{display:grid;grid-template-columns:1fr 40px;gap:6px;align-items:center;font-size:14px}.sc .bar{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+#prog{font-weight:600;color:var(--acc)}
+details summary{cursor:pointer;color:var(--acc);font-weight:600}
+@media print{body{background:#fff}.noprint{display:none!important}.card{box-shadow:none;border:1px solid #ccc}}
 </style>
 </head>
 <body>
-<header><h1>📋 Анализ урока по КСП</h1><p>Запись аудио урока → программа распознаёт речь учителя → отчёт: соответствует ли урок КСП и что улучшить для профессионального роста.</p></header>
+<header>
+ <div><h1 data-t="title"></h1><p data-t="sub"></p></div>
+ <div class="lg noprint"><button id="Lkk">ҚАЗ</button><button id="Lru">РУС</button></div>
+</header>
 <main>
 
 <section class="card noprint">
-<h2><span class="step">1</span>КСП урока</h2>
-<div class="row">
-<input id="teacher" placeholder="ФИО учителя">
-<input id="subject" placeholder="Предмет, класс">
-<input id="topic" placeholder="Тема урока">
-</div>
-<p class="mut">Загрузите КСП (.docx) или вставьте текст. Ниже появится список пунктов плана — лишнее можно удалить (1 строка = 1 пункт).</p>
-<input type="file" id="file" accept=".docx,.txt">
-<textarea id="ksp" placeholder="Цели обучения, этапы урока, действия учителя и учеников, оценивание…" style="margin-top:8px"></textarea>
-<button class="sec" id="parse" style="margin-top:8px">Выделить пункты плана</button>
-<textarea id="items" placeholder="Пункты плана для проверки (по одному в строке)" style="margin-top:8px"></textarea>
+ <select id="mode" style="margin-bottom:10px;font-weight:600"><option value="lesson" data-t="mLesson"></option><option value="fest" data-t="mFest"></option></select>
+ <h2><span class="step">1</span><span data-t="s1"></span></h2>
+ <div class="row"><input id="teacher" data-p="teacher"><input id="subject" data-p="subject"><input id="topic" data-p="topic"></div>
+ <p class="mut" data-t="kspHint"></p>
+ <input type="file" id="file" accept=".docx,.txt">
+ <textarea id="ksp" data-p="kspPh" style="margin-top:8px"></textarea>
+ <button id="checkBtn" style="margin-top:8px" data-t="check"></button>
+ <div id="kspRes" class="hide"><div class="stats" id="kspStat"></div><div id="kspList"></div></div>
 </section>
 
 <section class="card noprint">
-<h2><span class="step">2</span>Запись урока</h2>
-<div class="row">
-<select id="lang"><option value="ru-RU">Язык урока: русский</option><option value="kk-KZ">Сабақ тілі: қазақша</option><option value="en-US">English</option></select>
-<button id="start">▶ Начать запись</button>
-<button id="stop" class="red" disabled>■ Остановить</button>
-</div>
-<div id="mic" style="margin-top:10px;height:10px;border-radius:6px;background:#dde4ee;overflow:hidden"><div id="lvl" style="height:100%;width:0;background:var(--ok);transition:width .2s"></div></div>
-<div class="stats">
-<div class="stat"><b id="sTime">00:00</b><span>длительность</span></div>
-<div class="stat"><b id="sWords">0</b><span>слов распознано</span></div>
-<div class="stat"><b id="sQ">0</b><span>вопросов</span></div>
-<div class="stat"><b id="sTalk">0%</b><span>время речи</span></div>
-</div>
-<div id="live"><span class="mut">Здесь будет текст урока…</span></div>
-<p class="mut">Нужен Google Chrome и интернет (распознавание речи). Положите телефон/ноутбук ближе к учителю; экран не выключайте во время записи.</p>
+ <h2><span class="step">2</span><span data-t="s2"></span></h2>
+ <div class="row">
+  <select id="lang"><option value="kk-KZ">Қазақ тілі</option><option value="ru-RU">Русский язык</option></select>
+  <button id="start" data-t="rec"></button>
+  <button id="stop" class="red" disabled data-t="stop"></button>
+ </div>
+ <div class="bar"><i id="lvl"></i></div>
+ <div class="stats"><div class="stat"><b id="sTime">00:00</b><span data-t="dur"></span></div><div class="stat"><b id="sTalk">0%</b><span data-t="talkT"></span></div></div>
+ <div class="box" id="live"><span class="mut" data-t="liveEmpty"></span></div>
+ <p class="mut" data-t="liveHint"></p>
+ <p class="mut" data-t="or"></p>
+ <input type="file" id="afile" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm">
+ <p class="mut" id="aInfo"></p>
 </section>
 
-<section class="card hide" id="repCard">
-<h2>📄 Отчёт об уроке</h2>
-<div id="head"></div>
-<div class="stats" id="repStats"></div>
-<h3>Выполнение КСП</h3>
-<div id="cover"></div>
-<h3>Методические приёмы, замеченные на уроке</h3>
-<div id="tech"></div>
-<h3>Сильные стороны учителя</h3>
-<ul id="plus"></ul>
-<h3>Что улучшить для развития</h3>
-<ul id="recs"></ul>
-<div class="card noprint" style="margin-top:12px">
-<h3 style="margin-top:0">🤖 Глубокий анализ ИИ (необязательно)</h3>
-<p class="mut">Нужен ключ Claude API (console.anthropic.com). Ключ хранится только в этом браузере.</p>
-<div class="row"><input id="key" type="password" placeholder="sk-ant-…"><button id="aiBtn">Анализ ИИ</button></div>
-</div>
-<div id="ai" class="hide"></div>
-<details class="noprint" style="margin-top:12px"><summary>Полная стенограмма</summary><div id="full" class="mut"></div></details>
-<div class="row noprint" style="margin-top:14px">
-<button onclick="print()">🖨 Печать / PDF</button>
-<button class="sec" id="dlVid">⬇ Аудио урока</button>
-<button class="sec" id="dlTxt">⬇ Стенограмма .txt</button>
-</div>
+<section class="card noprint">
+ <h2><span class="step">3</span><span data-t="s3"></span></h2>
+ <p class="mut" data-t="keyHint"></p>
+ <div class="row"><input id="key" type="password" placeholder="Gemini API key (AIza…)"><input id="model" value="gemini-flash-latest" style="flex:0 1 200px"></div>
+ <div class="row"><button id="go" data-t="analyze"></button></div>
+ <p id="prog"></p>
+</section>
+
+<section class="card hide" id="rep"></section>
+
+<section class="card noprint" id="histCard">
+ <h2 data-t="hHist"></h2><div id="hist"></div>
 </section>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
-let rec,chunks=[],stream,sr,t0,timer,lines=[],talkMs=0,silMs=0,shots=[],ana,running=false;
-
-/* ---------- КСП ---------- */
-$('file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  if(f.name.endsWith('.docx')){const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});$('ksp').value=r.value}
-  else $('ksp').value=await f.text();
-  parse();
+const LS=(()=>{try{localStorage.x=1;return localStorage}catch(e){return {}}})();
+const T={
+kk:{title:'📋 Сабақты ҚМЖ бойынша талдау',sub:'Мұғалім ҚМЖ жүктейді → қосымша ҚМЖ-ны тексереді → сабақтың аудиосы талданады: мұғалім мен оқушылар не айтты, ҚМЖ орындалды ма, нені жақсарту керек.',
+ s1:'ҚМЖ (қысқа мерзімді жоспар)',teacher:'Мұғалімнің аты-жөні',subject:'Пән, сынып',topic:'Сабақтың тақырыбы',kspHint:'ҚМЖ файлын (.docx) жүктеңіз немесе мәтінін қойыңыз.',kspPh:'ҚМЖ мәтіні…',check:'✔ ҚМЖ-ны тексеру',
+ kspOk:'ҚМЖ толықтығы',has:'бар',no:'жоқ',
+ s2:'Сабақтың аудиосы',rec:'● Жазуды бастау',stop:'■ Тоқтату',dur:'ұзақтығы',talkT:'дауыс естілді',liveEmpty:'Мұнда сабақ мәтіні шығады…',
+ liveHint:'Телефонды/ноутбукты сыныптың ортасына қойыңыз, жазу кезінде экранды өшірмеңіз. Google Chrome-да ашыңыз.',or:'немесе дайын аудио файлды жүктеңіз (mp3, m4a, wav):',
+ s3:'Сабақты талдау',keyHint:'Мұғалім мен оқушыларды ажырату, оқушылардың жауаптарын түсіну үшін Gemini API кілті керек (тегін: aistudio.google.com → Get API key). Кілт тек осы браузерде сақталады. Кілтсіз — қарапайым талдау ғана.',
+ analyze:'🔍 Сабақты талдау',rep:'📄 Сабақ туралы есеп',kspMatch:'ҚМЖ-ға сәйкестігі',tT:'мұғалім сөйледі',tS:'оқушылар сөйледі',q:'сұрақ',qh:'жоғары деңгейлі сұрақ',avg:'орташа балл',
+ hSum:'Қорытынды',hStages:'ҚМЖ кезеңдері: жоспар және факт',hObj:'Оқу мақсаттарына жету',hStud:'Оқушылар: не айтты, қалай түсінді',good:'Жақсы жауаптар',mis:'Қате түсініктер / қиындықтар',
+ hStr:'Мұғалімнің күшті жақтары',hGrow:'Даму аймақтары: нені жақсарту керек',method:'Әдіс',next:'Келесі сабақта',hTips:'Оқушылардың білімін арттыру үшін',hKspQ:'ҚМЖ-ға ескертулер',hScores:'Бағалау (1–10)',
+ hHist:'📈 Мұғалімнің даму динамикасы',hTr:'Стенограмма',print:'🖨 Басып шығару / PDF',dlA:'⬇ Аудио',dlT:'⬇ Стенограмма',T:'Мұғалім',S:'Оқушы',
+ done:'орындалды',partial:'ішінара',missed:'орындалмады',date:'Күні',noData:'Әлі талданған сабақ жоқ.',
+ needAudio:'Алдымен сабақты жазыңыз немесе аудио файл жүктеңіз.',needKey:'Аудио файлды талдау үшін Gemini кілті керек.',decoding:'Аудио дайындалуда…',part:'Аудио танылуда: бөлік',fin:'Есеп жасалуда…',err:'Қате: ',
+ offline:'Кілтсіз қарапайым талдау: сөйлеушілер ажыратылмайды.',
+ mLesson:'Режим: сабақты ҚМЖ бойынша талдау',mFest:'Режим: «Педагогикалық идеялар фестивалі» баяндамасы (TEDx, 7 мин)',over:'⚠ 7 минуттан асты!',
+ scoreNames:'Мақсат қою, Сабақ құрылымы, Оқушылардың белсенділігі, Сұрақ қою, Формативті бағалау, Кері байланыс, Саралау, Уақытты басқару'},
+ru:{title:'📋 Анализ урока по КСП',sub:'Учитель загружает КСП → приложение проверяет КСП → анализ аудио урока: что говорили учитель и ученики, выполнен ли КСП, что улучшить.',
+ s1:'КСП (краткосрочный план)',teacher:'ФИО учителя',subject:'Предмет, класс',topic:'Тема урока',kspHint:'Загрузите КСП (.docx) или вставьте текст.',kspPh:'Текст КСП…',check:'✔ Проверить КСП',
+ kspOk:'Полнота КСП',has:'есть',no:'нет',
+ s2:'Аудио урока',rec:'● Начать запись',stop:'■ Остановить',dur:'длительность',talkT:'звучала речь',liveEmpty:'Здесь появится текст урока…',
+ liveHint:'Положите телефон/ноутбук в центре класса, не выключайте экран во время записи. Открывайте в Google Chrome.',or:'или загрузите готовый аудиофайл (mp3, m4a, wav):',
+ s3:'Анализ урока',keyHint:'Чтобы различать учителя и учеников и понимать ответы учеников, нужен ключ Gemini API (бесплатно: aistudio.google.com → Get API key). Ключ хранится только в этом браузере. Без ключа — только простой анализ.',
+ analyze:'🔍 Анализировать урок',rep:'📄 Отчёт об уроке',kspMatch:'соответствие КСП',tT:'говорил учитель',tS:'говорили ученики',q:'вопросов',qh:'высокого порядка',avg:'средний балл',
+ hSum:'Итог',hStages:'Этапы КСП: план и факт',hObj:'Достижение целей обучения',hStud:'Ученики: что говорили, как поняли',good:'Хорошие ответы',mis:'Ошибки / трудности',
+ hStr:'Сильные стороны учителя',hGrow:'Зоны роста: что улучшить',method:'Метод',next:'На следующем уроке',hTips:'Как поднять знания учеников',hKspQ:'Замечания к КСП',hScores:'Оценки (1–10)',
+ hHist:'📈 Динамика развития учителя',hTr:'Стенограмма',print:'🖨 Печать / PDF',dlA:'⬇ Аудио',dlT:'⬇ Стенограмма',T:'Учитель',S:'Ученик',
+ done:'выполнено',partial:'частично',missed:'не выполнено',date:'Дата',noData:'Пока нет проанализированных уроков.',
+ needAudio:'Сначала запишите урок или загрузите аудиофайл.',needKey:'Для анализа аудиофайла нужен ключ Gemini.',decoding:'Подготовка аудио…',part:'Распознавание аудио: часть',fin:'Составляю отчёт…',err:'Ошибка: ',
+ offline:'Простой анализ без ключа: учитель и ученики не различаются.',
+ mLesson:'Режим: анализ урока по КСП',mFest:'Режим: выступление «Педагогикалық идеялар фестивалі» (TEDx, 7 мин)',over:'⚠ Больше 7 минут!',
+ scoreNames:'Целеполагание, Структура урока, Активность учеников, Постановка вопросов, Формативное оценивание, Обратная связь, Дифференциация, Тайм-менеджмент'}
 };
-$('parse').onclick=parse;
-function parse(){
-  const seen=new Set();
-  const out=$('ksp').value.split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim())
-   .filter(s=>s.length>=18&&s.length<=350&&!/^(дата|күні|сынып|класс|школа|мектеп|ф\.?и\.?о|аты-жөні|педагог|количество|қатысқандар)/i.test(s))
-   .filter(s=>{const k=s.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,45);
-  $('items').value=out.join('\n');
-}
+let L=LS.uL||'kk';const t=k=>T[L][k];
+function setL(l){L=l;LS.uL=l;document.documentElement.lang=l;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
+ $('Lkk').classList.toggle('on',l=='kk');$('Lru').classList.toggle('on',l=='ru');$('lang').value=l=='kk'?'kk-KZ':'ru-RU';
+ if(!$('kspRes').classList.contains('hide'))checkKSP();if(last)render(last);hist();}
+$('Lkk').onclick=()=>setL('kk');$('Lru').onclick=()=>setL('ru');
 
-/* ---------- словари ---------- */
-const Q=/^(кто|что|почему|зачем|как|какой|какая|какие|каким|где|когда|сколько|можно ли|разве|кім|не\b|неге|неліктен|қалай|қандай|қайда|қашан|қанша|нешеу|why|what|how|who|where|when)/i;
-const TECH={
- 'Целеполагание / цель урока':/цель|задач|мақсат|бүгін біз|сегодня мы|тема урока|сабақтың тақырыбы/i,
- 'Актуализация, домашнее задание':/домашн|үй тапсырма|вспомним|еске түсір|прошлом уроке|өткен сабақ/i,
- 'Критерии оценивания / дескрипторы':/критери|дескриптор|бағалау|оценива|балл|ұпай/i,
- 'Обратная связь, похвала':/молодец|отлично|умница|правильно|жарайсың|керемет|дұрыс|жақсы|тамаша|бәрекелді|well done|great/i,
- 'Групповая / парная работа':/групп|топ|пар[аеу]|жұпта|команд|бірлесіп/i,
- 'Дифференциация, разноуровневые задания':/уровн|деңгей|дифференц|қосымша тапсырма|дополнительн/i,
- 'Работа с учебником / ресурсами':/учебник|оқулық|слайд|видео|карточк|парақ|рабочий лист/i,
- 'Рефлексия':/рефлекси|что нового|не білдік|понравил|ұнады|итог урока|қорытынд|подведем итог/i,
- 'Домашнее задание (выдача)':/запишите домашн|домашнее задание|үйге тапсырма|үй жұмысы/i,
- 'Физминутка / смена активности':/физминут|сергіту|встаньте|орнымыздан тұр/i
-};
-const stem=w=>w.toLowerCase().replace(/[^a-zа-яёәіңғүұқөһ0-9]/gi,'').slice(0,5);
+/* ---------- 1. КСП ---------- */
+const KSPC=[
+ ['Оқу бағдарламасына сәйкес оқу мақсаттары (код)','Цели обучения по учебной программе (код)',/\d+\.\d+\.\d+/],
+ ['Сабақтың мақсаты','Цели урока',/сабақ(тың)? мақсат|цел[иь] урока|мақсаты/i],
+ ['Бағалау критерийлері','Критерии оценивания',/критери/i],
+ ['Дескрипторлар','Дескрипторы',/дескриптор/i],
+ ['Сабақ кезеңдері (басы / ортасы / соңы)','Этапы урока (начало / середина / конец)',/басы|ортасы|соңы|кезең|начало урока|середина урока|конец урока|этап/i],
+ ['Кезеңдерге уақыт бөлінген','Время по этапам',/\d+\s*(мин|минут)/i],
+ ['Мұғалім мен оқушының әрекеті','Действия педагога и учеников',/педагогтің әрекеті|мұғалімнің әрекеті|оқушының әрекеті|оқушылардың әрекеті|действия педагога|действия учителя|деятельность учащихся|действия ученик/i],
+ ['Бағалау (ҚБ)','Оценивание (ФО)',/бағалау|оценивани/i],
+ ['Саралау','Дифференциация',/саралау|дифференц/i],
+ ['Ресурстар','Ресурсы',/ресурс/i],
+ ['Рефлексия','Рефлексия',/рефлекси/i],
+ ['Үй тапсырмасы / алдыңғы біліммен байланыс','Домашнее задание / связь с предыдущим',/үй тапсырма|алдыңғы|бұрынғы білім|домашн|предыдущ/i],
+ ['Құндылықтар / пәнаралық байланыс','Ценности / межпредметные связи',/құндылық|пәнаралық|ценност|межпредмет/i],
+ ['Блум деңгейлері (білу, түсіну, қолдану, талдау…)','Уровни Блума (знание, понимание, применение, анализ…)',/білу|түсіну|қолдану|талдау|жинақтау|знани|пониман|применени|анализ|синтез/i]];
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ $('ksp').value=f.name.endsWith('.docx')?(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value:await f.text();checkKSP();};
+$('checkBtn').onclick=checkKSP;
+function checkKSP(){const s=$('ksp').value;const r=KSPC.map(([k,ru,re])=>({n:L=='kk'?k:ru,ok:re.test(s)}));const n=r.filter(x=>x.ok).length;
+ const codes=[...new Set(s.match(/\d+\.\d+\.\d+(\.\d+)?/g)||[])];
+ $('kspStat').innerHTML=`<div class="stat"><b>${Math.round(100*n/r.length)}%</b><span>${t('kspOk')}</span></div><div class="stat"><b>${codes.length}</b><span>${L=='kk'?'мақсат коды':'кодов целей'}</span></div>`;
+ $('kspList').innerHTML=r.map(x=>`<div class="it"><span class="dot ${x.ok?'ok':'bad'}"></span><div>${x.n} — <b>${x.ok?t('has'):t('no')}</b></div></div>`).join('')+(codes.length?`<p class="mut">${codes.join(', ')}</p>`:'');
+ $('kspRes').classList.remove('hide');}
 
-/* ---------- запись ---------- */
+/* ---------- 2. Аудио ---------- */
+let rec,chunks=[],stream,sr,t0,timer,lines=[],talkMs=0,silMs=0,running=false,audio=null,durS=0,last=null;
 $('start').onclick=async()=>{
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('Нет доступа к микрофону: '+e.message);return}
-    chunks=[];lines=[];talkMs=silMs=0;$('live').innerHTML='';
-  rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000);
-  // уровень звука
-  const ac=new AudioContext(),src=ac.createMediaStreamSource(stream);ana=ac.createAnalyser();ana.fftSize=1024;src.connect(ana);
-  const buf=new Float32Array(ana.fftSize);
-  t0=Date.now();running=true;
-  timer=setInterval(()=>{
-    ana.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;
-    const rms=Math.sqrt(s/buf.length);rms>0.02?talkMs+=250:silMs+=250;$('lvl').style.width=Math.min(100,rms*800)+'%';
-    const el=(Date.now()-t0)/1000;$('sTime').textContent=fmt(el);
-    $('sTalk').textContent=Math.round(100*talkMs/Math.max(1,talkMs+silMs))+'%';
-  },250);
-  startSR();
-  $('start').disabled=true;$('stop').disabled=false;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true}})}catch(e){alert('Микрофон: '+e.message);return}
+ chunks=[];lines=[];talkMs=silMs=0;$('live').innerHTML='';audio=null;
+ rec=new MediaRecorder(stream,{audioBitsPerSecond:32000});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{audio=new Blob(chunks,{type:rec.mimeType||'audio/webm'});$('aInfo').textContent=`✔ ${fmt(durS)} · ${(audio.size/1e6).toFixed(1)} MB`};rec.start(1000);
+ const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(1024);
+ t0=Date.now();running=true;
+ timer=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/1024);
+  rms>.02?talkMs+=250:silMs+=250;$('lvl').style.width=Math.min(100,rms*800)+'%';durS=(Date.now()-t0)/1000;
+  $('sTime').textContent=fmt(durS)+($('mode').value=='fest'&&durS>420?' '+t('over'):'');$('sTalk').textContent=Math.round(100*talkMs/Math.max(1,talkMs+silMs))+'%'},250);
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){sr=new SR();sr.lang=$('lang').value;sr.continuous=true;
+  sr.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const x=e.results[i][0].transcript.trim();if(!x)continue;
+   const tt=(Date.now()-t0)/1000;lines.push({t:tt,s:'?',x});const d=document.createElement('div');d.innerHTML=`<span class="mut">${fmt(tt)}</span> `;d.append(x);$('live').append(d);$('live').scrollTop=1e9}};
+  sr.onend=()=>{if(running)try{sr.start()}catch(e){}};try{sr.start()}catch(e){}}
+ $('start').disabled=true;$('stop').disabled=false;
 };
-function startSR(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$('live').innerHTML='<b style="color:#d64545">Браузер не поддерживает распознавание речи — откройте в Google Chrome.</b>';return}
-  sr=new SR();sr.lang=$('lang').value;sr.continuous=true;sr.interimResults=false;
-  sr.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){
-    const txt=e.results[i][0].transcript.trim();if(!txt)continue;
-    const t=(Date.now()-t0)/1000;lines.push({t,txt});
-    const d=document.createElement('div');d.innerHTML=`<span class="t">${fmt(t)}</span>`;d.append(txt);$('live').append(d);$('live').scrollTop=1e9;
-    $('sWords').textContent=lines.reduce((a,l)=>a+l.txt.split(/\s+/).length,0);
-    $('sQ').textContent=countQ();
-  }};
-  sr.onend=()=>{if(running)try{sr.start()}catch(e){}};
-  sr.start();
-}
-$('stop').onclick=()=>{
-  running=false;clearInterval(timer);sr&&sr.stop();rec.stop();stream.getTracks().forEach(t=>t.stop());
-  $('start').disabled=false;$('stop').disabled=true;setTimeout(report,600);
-};
+$('stop').onclick=()=>{running=false;clearInterval(timer);sr&&sr.stop();rec.stop();stream.getTracks().forEach(x=>x.stop());$('start').disabled=false;$('stop').disabled=true;$('lvl').style.width=0};
+$('afile').onchange=e=>{const f=e.target.files[0];if(!f)return;audio=f;lines=[];durS=0;$('aInfo').textContent=`✔ ${f.name} · ${(f.size/1e6).toFixed(1)} MB`};
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
-const countQ=()=>lines.filter(l=>Q.test(l.txt)||/\?/.test(l.txt)||/ ма$| ме$| ба$| бе$| па$| пе$/.test(l.txt)).length;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ---------- отчёт ---------- */
-function report(){
-  const dur=(Date.now()-t0)/1000,all=lines.map(l=>l.txt).join(' '),words=all.split(/\s+/).filter(Boolean).length;
-  const tset=new Set(all.split(/\s+/).map(stem).filter(w=>w.length>=4));
-  const items=$('items').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  let done=0,part=0,miss=[];
-  $('cover').innerHTML=items.map(it=>{
-    const ws=[...new Set(it.split(/\s+/).map(stem).filter(w=>w.length>=4))];
-    const hit=ws.filter(w=>tset.has(w)),r=ws.length?hit.length/ws.length:0;
-    const first=lines.find(l=>hit.some(h=>l.txt.toLowerCase().includes(h)));
-    const cls=r>=.35?'ok':r>=.15?'mid':'bad';cls=='ok'?done++:cls=='mid'?part++:miss.push(it);
-    return `<div class="it"><span class="dot ${cls}"></span><div>${esc(it)}<div class="mut">${cls=='ok'?'✔ выполнено':cls=='mid'?'◐ частично':'✘ не прозвучало на уроке'}${first&&cls!='bad'?' · ≈ '+fmt(first.t):''} · совпадение ${Math.round(r*100)}%</div></div></div>`}).join('')||'<p class="mut">Пункты КСП не заданы.</p>';
-  const tech=Object.entries(TECH).map(([k,re])=>{const f=lines.filter(l=>re.test(l.txt));return{k,n:f.length,t:f[0]&&f[0].t}});
-  $('tech').innerHTML=tech.map(x=>`<div class="it"><span class="dot ${x.n?'ok':'bad'}"></span><div>${x.k}<div class="mut">${x.n?`встречается ${x.n} раз(а), впервые ≈ ${fmt(x.t)}`:'не обнаружено'}</div></div></div>`).join('');
-  const q=countQ(),talk=Math.round(100*talkMs/Math.max(1,talkMs+silMs)),wpm=Math.round(words/Math.max(1,dur/60)),pct=items.length?Math.round(100*(done+part/2)/items.length):0;
-  $('head').innerHTML=`<p><b>Учитель:</b> ${esc($('teacher').value||'—')}<br><b>Предмет, класс:</b> ${esc($('subject').value||'—')}<br><b>Тема:</b> ${esc($('topic').value||'—')}<br><b>Дата:</b> ${new Date().toLocaleString('ru')}</p>`;
-  $('repStats').innerHTML=[[fmt(dur),'длительность'],[pct+'%','выполнение КСП'],[done+' / '+part+' / '+miss.length,'вып. / част. / нет'],[q,'вопросов классу'],[talk+'%','звучала речь'],[wpm,'слов в минуту']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  const R=[];
-  if(miss.length)R.push(`Не прозвучали пункты КСП (${miss.length}): «${miss.slice(0,3).map(esc).join('», «')}»${miss.length>3?' и др.':''}. Проверьте тайминг этапов.`);
-  tech.forEach(x=>{if(!x.n)R.push({'Целеполагание / цель урока':'Озвучить цель урока и тему в начале, вместе с учащимися.','Критерии оценивания / дескрипторы':'Проговорить критерии оценивания и дескрипторы до выполнения заданий.','Обратная связь, похвала':'Чаще давать устную обратную связь и поощрение.','Рефлексия':'Провести рефлексию в конце урока.','Домашнее задание (выдача)':'Чётко объявить домашнее задание с объяснением.','Групповая / парная работа':'Добавить парную/групповую работу для активности учащихся.','Дифференциация, разноуровневые задания':'Предусмотреть задания разного уровня сложности.'}[x.k]||null)});
-  if(q<Math.max(5,dur/60/3))R.push(`Мало вопросов классу (${q}). Рекомендуется открытые вопросы высокого порядка (почему? как докажешь?).`);
-  if(talk>80)R.push(`Речь звучала ${talk}% времени — вероятно, учитель много говорит сам. Оставляйте время на самостоятельную работу учеников.`);
-  if(wpm>150)R.push(`Высокий темп речи (${wpm} слов/мин). Говорите медленнее.`);
-  if(!R.length)R.push('Урок соответствует КСП, существенных замечаний нет.');
-  $('recs').innerHTML=R.filter(Boolean).map(r=>`<li>${r}</li>`).join('');
-  const P=tech.filter(x=>x.n).map(x=>x.k+` (${x.n} раз)`);if(done)P.unshift(`Выполнено ${done} из ${items.length} пунктов КСП`);if(q>=Math.max(5,dur/60/3))P.push(`Активно задаёт вопросы классу (${q})`);if(talk<=70&&dur>300)P.push('Оставляет время на работу учеников');
-  $('plus').innerHTML=(P.length?P:['Недостаточно данных']).map(x=>`<li>${x}</li>`).join('');
-  $('full').innerHTML=lines.map(l=>`<div><b>${fmt(l.t)}</b> ${esc(l.txt)}</div>`).join('')||'—';
-  $('repCard').classList.remove('hide');$('repCard').scrollIntoView({behavior:'smooth'});
-}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const transcript=()=>lines.map(l=>`[${fmt(l.t)}] ${l.txt}`).join('\n');
-function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-$('dlVid').onclick=()=>dl(new Blob(chunks,{type:rec.mimeType||'audio/webm'}),'urok-audio.webm');
-$('dlTxt').onclick=()=>dl(new Blob([transcript()],{type:'text/plain'}),'stenogramma.txt');
-
-/* ---------- ИИ ---------- */
-$('key').value=localStorage.urokKey||'';
-$('aiBtn').onclick=async()=>{
-  const key=$('key').value.trim();if(!key)return alert('Вставьте ключ API');localStorage.urokKey=key;
-  $('ai').classList.remove('hide');$('ai').textContent='⏳ Анализ…';
-  const prompt=`Ты — методист-эксперт по обновлённому содержанию образования Казахстана. Проанализируй урок учителя, сравнив КСП (план) и стенограмму урока (речь распознана автоматически, возможны ошибки).
-Учитель: ${$('teacher').value}; предмет/класс: ${$('subject').value}; тема: ${$('topic').value}.
-Метрики: длительность ${$('sTime').textContent}, вопросов ${countQ()}, речь звучала ${$('sTalk').textContent} времени.
+/* ---------- 3. Анализ ---------- */
+$('key').value=LS.uKey||'';$('model').value=LS.uModel||'gemini-flash-latest';
+const prog=m=>$('prog').textContent=m;
+$('go').onclick=async()=>{
+ const key=$('key').value.trim();LS.uKey=key;LS.uModel=$('model').value.trim();
+ if(!audio&&!lines.length)return alert(t('needAudio'));
+ if(!key){if(!lines.length)return alert(t('needKey'));return show(offline())}
+ $('go').disabled=true;
+ try{
+  if(audio){prog(t('decoding'));const pcm=await toPCM(audio);durS=pcm.length/SR8;const CH=SR8*480;lines=[];
+   for(let i=0,n=Math.ceil(pcm.length/CH);i<n;i++){prog(`${t('part')} ${i+1}/${n}…`);const off=i*480;
+    const b64=await toB64(wav(pcm.subarray(i*CH,(i+1)*CH)));
+    const arr=await gem([{inline_data:{mime_type:'audio/wav',data:b64}},{text:TRP(off)}]);
+    (Array.isArray(arr)?arr:arr.items||[]).forEach(o=>lines.push({t:off+(+o.t||0),s:o.s=='S'?'S':'T',x:o.x||''}))}}
+  prog(t('fin'));const r=await gem([{text:$('mode').value=='fest'?FEST():ANP()}]);r._dur=durS;r._lines=lines;show(r);prog('');
+ }catch(e){prog(t('err')+e.message)}
+ $('go').disabled=false;
+};
+const SR8=8000;
+async function toPCM(blob){const ctx=new OfflineAudioContext(1,SR8,SR8);const ab=await ctx.decodeAudioData(await blob.arrayBuffer());
+ if(ab.numberOfChannels==1)return ab.getChannelData(0);const a=ab.getChannelData(0),b=ab.getChannelData(1),m=new Float32Array(a.length);for(let i=0;i<a.length;i++)m[i]=(a[i]+b[i])/2;return m}
+function wav(f){const b=new ArrayBuffer(44+f.length*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+f.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,SR8,true);v.setUint32(28,SR8*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,f.length*2,true);
+ for(let i=0;i<f.length;i++){const x=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return b}
+const toB64=ab=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(new Blob([ab]))});
+async function gem(parts,tries=4){
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value.trim()}:generateContent`,{method:'POST',
+  headers:{'content-type':'application/json','x-goog-api-key':$('key').value.trim()},
+  body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
+ const j=await r.json();
+ if((r.status==429||r.status==503)&&tries>1){prog('⏳ 30s…');await new Promise(z=>setTimeout(z,30000));return gem(parts,tries-1)}
+ if(!r.ok)throw Error(j.error?.message||r.status);
+ return JSON.parse((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^```json|```$/g,''))}
+const TRP=off=>`Это фрагмент аудиозаписи школьного урока в Казахстане (начинается с ${fmt(off)} урока). Речь на казахском и/или русском языке.
+Сделай точную стенограмму на языке оригинала (не переводи). Для каждой реплики определи говорящего: "T" — учитель (взрослый, ведёт урок, объясняет, спрашивает), "S" — ученик или ученики (отвечают, хором — тоже "S").
+Верни JSON-массив: [{"t": секунды от начала ЭТОГО фрагмента (число), "s": "T" или "S", "x": "текст реплики"}]. Неразборчивое пропускай, ничего не выдумывай.`;
+const ANP=()=>{const lg=L=='kk'?'на казахском языке':'на русском языке';return `Ты — эксперт-методист по обновлённому содержанию образования Казахстана (приказ №130, критериальное оценивание, таксономия Блума, формативное оценивание).
+Задача: помочь учителю расти профессионально и поднять знания учеников. Сравни КСП (план) и реальный урок по стенограмме (T — учитель, S — ученики; распознано автоматически, возможны ошибки).
+Учитель: ${$('teacher').value}; предмет/класс: ${$('subject').value}; тема: ${$('topic').value}; длительность: ${fmt(durS)}.
 
 === КСП ===
-${$('ksp').value.slice(0,12000)}
+${$('ksp').value.slice(0,15000)||'(КСП не загружен)'}
 
 === СТЕНОГРАММА ===
-${transcript().slice(0,40000)}
+${lines.map(l=>`[${fmt(l.t)}] ${l.s}: ${l.x}`).join('\n').slice(0,60000)}
 
-Напиши отчёт на языке урока (${$('lang').selectedOptions[0].text}), структура:
-1. Краткая оценка урока (2–3 предложения).
-2. Что выполнено по КСП (с временем по стенограмме).
-3. Что было запланировано, но не сделано или сделано не полностью.
-4. Что учителю нужно было сделать (по этапам урока, конкретно).
-5. Сильные стороны.
-6. Зоны роста учителя: 3 главных навыка для развития, к каждому — конкретный приём/метод (Блум, ФО, критериальное оценивание, коллаборативная среда, вопросы высокого порядка) и как применить на следующем уроке.
-7. Оценка по 10-балльной шкале: целеполагание, структура, активность учеников, оценивание (ФО), обратная связь, тайм-менеджмент.
-Без markdown-разметки звёздочками, простым текстом с нумерацией.`;
-  try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content:prompt}]})});
-    const j=await r.json();$('ai').textContent=j.content?j.content.map(c=>c.text||'').join(''):'Ошибка: '+JSON.stringify(j.error||j);
-  }catch(e){$('ai').textContent='Ошибка сети: '+e.message}
-};
+Ответ строго JSON, все тексты ${lg}, конкретно, с опорой на цитаты и время из стенограммы:
+{"ksp_match": число 0-100,
+"summary": "3-4 предложения об уроке",
+"teacher_talk": % времени речи учителя, "student_talk": % речи учеников,
+"questions": {"total": число вопросов учителя, "high_order": число вопросов высокого порядка (анализ, оценка, почему/докажи), "examples": ["2-3 вопроса из урока"]},
+"stages": [{"stage":"этап КСП","planned":"что запланировано","fact":"что было на самом деле","status":"done|partial|missed","time":"мм:сс"}],
+"objectives": [{"objective":"цель обучения из КСП","achieved":"done|partial|missed","evidence":"доказательство из ответов учеников"}],
+"students": {"activity":"сколько и как активно участвовали ученики","understanding":"как поняли тему по их ответам","good":["цитаты хороших ответов"],"misconceptions":["ошибки и непонимание учеников с цитатой"]},
+"strengths": ["сильные стороны учителя"],
+"growth": [{"skill":"навык для развития","why":"что было на уроке (факт)","method":"конкретный метод/приём","next":"что именно сделать на следующем уроке"}] (3-4 пункта),
+"student_tips": ["как поднять знания и результаты учеников по этой теме"] (3-4),
+"ksp_notes": ["замечания к самому КСП: чего не хватает, что улучшить"],
+"scores": [{"k":"название","v":1-10}] по критериям: ${T[L].scoreNames}}`};
+
+const FEST=()=>{const lg=L=='kk'?'на казахском языке':'на русском языке';return `Ты — член жюри республиканского конкурса «Педагогикалық идеялар фестивалі» (РНПЦ «Дарын»). Участник-педагог представляет ТАРАТУҒА ЛАЙЫҚТЫ ПЕДАГОГИКАЛЫҚ ИДЕЯ в формате TEDx, регламент 7 минут (фактически ${fmt(durS)}).
+Участник: ${$('teacher').value}; направление/предмет: ${$('subject').value}; название идеи: ${$('topic').value}.
+
+=== ТЕКСТ ИДЕИ / АННОТАЦИЯ ===
+${$('ksp').value.slice(0,15000)||'(не загружен)'}
+
+=== СТЕНОГРАММА ВЫСТУПЛЕНИЯ (T — выступающий, S — зал) ===
+${lines.map(l=>`[${fmt(l.t)}] ${l.s}: ${l.x}`).join('\n').slice(0,60000)}
+
+Оцени по 5 критериям Положения: 1) Мақсаттары мен міндеттері (актуальность идеи, глубина исследования, личная заинтересованность); 2) Мазмұны (точность информации, отбор, наглядность, практическая польза); 3) Сөйлеуді ұйымдастыру (плавные переходы, единство частей, вывод); 4) Тиімділік (ярко и позитивно, понятно и эмоционально, артикуляция, зрительный контакт, поведение перед аудиторией); 5) Жеке жетістіктер (контакт с аудиторией, интерес, вопросы-ответы, новая мысль, поддержка зала).
+Ответ строго JSON, все тексты ${lg}:
+{"ksp_match": общая готовность к конкурсу 0-100, "summary":"3-4 предложения", "teacher_talk": %, "student_talk": %, "questions":{"total":вопросов к залу,"high_order":риторических/проблемных,"examples":[]},
+"stages":[{"stage":"критерий и подпункт","planned":"что требует жюри","fact":"как было в выступлении (с цитатой)","status":"done|partial|missed","time":"мм:сс"}] (по всем подпунктам 5 критериев),
+"strengths":[], "growth":[{"skill":"","why":"факт из выступления","method":"как исправить","next":"что сказать/сделать на конкурсе"}] (4-5),
+"student_tips":["как сделать идею тиражируемой (таратуға лайықты) и полезной другим учителям"],
+"ksp_notes":["замечания к тексту идеи: оформление A4, Times New Roman 14, титульный лист, аннотация на казахском и русском"],
+"scores":[{"k":"название критерия","v":1-10}] ровно по 5 критериям, ${fmt(durS)} > 07:00 — снизь балл за регламент}`};
+/* офлайн: без ключа, по живой расшифровке */
+const TECH=[['Мақсат қою','Целеполагание',/мақсат|бүгін біз|тақырыб|цель|сегодня мы|тема урока/i,'Сабақ басында мақсатты оқушылармен бірге анықтаңыз.','Озвучивать цель урока вместе с учениками в начале.'],
+ ['Бағалау критерийлері','Критерии оценивания',/критери|дескриптор|бағала|оценива|балл|ұпай/i,'Тапсырма алдында критерийлер мен дескрипторларды айтыңыз.','Проговаривать критерии и дескрипторы до задания.'],
+ ['Кері байланыс, мадақтау','Обратная связь, похвала',/жарайсың|керемет|дұрыс|жақсы|тамаша|молодец|отлично|правильно|умница/i,'Ауызша кері байланысты жиі беріңіз (екі жұлдыз, бір тілек).','Чаще давать обратную связь («две звезды, одно пожелание»).'],
+ ['Топтық / жұптық жұмыс','Групповая / парная работа',/топ|жұп|бірлесіп|групп|пар[аеу]|команд/i,'Жұптық/топтық жұмыс қосыңыз — оқушылар көбірек сөйлесін.','Добавить парную/групповую работу.'],
+ ['Саралау','Дифференциация',/деңгей|саралау|қосымша|уровн|дифференц|дополнительн/i,'Әр деңгейге арналған тапсырма беріңіз.','Давать задания разного уровня.'],
+ ['Рефлексия','Рефлексия',/рефлекси|не білдік|ұнады|қорытынд|что нового|понравил|итог/i,'Сабақ соңында рефлексия өткізіңіз.','Проводить рефлексию в конце урока.'],
+ ['Үй тапсырмасы','Домашнее задание',/үй тапсырма|үйге|домашн/i,'Үй тапсырмасын нақты түсіндіріп беріңіз.','Чётко объяснять домашнее задание.']];
+const Q=/(\?|^(кім|не|неге|неліктен|қалай|қандай|қайда|қашан|қанша|кто|что|почему|зачем|как|какой|где|когда|сколько)\b| ма$| ме$| ба$| бе$| па$| пе$)/i;
+function offline(){const all=lines.map(l=>l.x).join(' ').toLowerCase(),st=w=>w.toLowerCase().replace(/[^a-zа-яёәіңғүұқөһ0-9]/gi,'').slice(0,5);
+ const set=new Set(all.split(/\s+/).map(st).filter(w=>w.length>=4));
+ const items=$('ksp').value.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>=18&&s.length<=300).slice(0,30);
+ const stages=items.map(it=>{const ws=[...new Set(it.split(/\s+/).map(st).filter(w=>w.length>=4))],h=ws.filter(w=>set.has(w)).length/(ws.length||1);
+  return{stage:'',planned:it,fact:'',status:h>=.35?'done':h>=.15?'partial':'missed',time:''}});
+ const ok=stages.filter(s=>s.status=='done').length+stages.filter(s=>s.status=='partial').length/2,i=L=='kk'?0:1;
+ const tech=TECH.map(x=>({x,n:lines.filter(l=>x[2].test(l.x)).length}));
+ return{offline:1,ksp_match:items.length?Math.round(100*ok/items.length):0,summary:t('offline'),questions:{total:lines.filter(l=>Q.test(l.x.trim())).length},
+  stages,strengths:tech.filter(z=>z.n).map(z=>`${z.x[i]} (${z.n})`),growth:tech.filter(z=>!z.n).map(z=>({skill:z.x[i],method:z.x[3+i]})),_dur:durS,_lines:lines}}
+
+/* ---------- отчёт ---------- */
+const stc=s=>s=='done'?'ok':s=='partial'?'mid':'bad';
+const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+function show(r){last=r;render(r);save(r);$('rep').scrollIntoView({behavior:'smooth'})}
+function render(r){
+ const sc=r.scores||[],avg=sc.length?(sc.reduce((a,x)=>a+(+x.v||0),0)/sc.length).toFixed(1):'—',q=r.questions||{},st=r.students||{};
+ const stat=(b,s)=>b==null?'':`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`;
+ $('rep').innerHTML=`<h2>${t('rep')}</h2>
+ <p>${L=='kk'?'Мұғалім':'Учитель'}: <b>${esc($('teacher').value||'—')}</b><br>${esc($('subject').value)} · ${esc($('topic').value)}<br>${t('date')}: ${new Date().toLocaleDateString()} · ${fmt(r._dur||0)}</p>
+ <div class="stats">${stat(r.ksp_match+'%',t('kspMatch'))}${stat(r.teacher_talk!=null?r.teacher_talk+'%':null,t('tT'))}${stat(r.student_talk!=null?r.student_talk+'%':null,t('tS'))}${stat(q.total,t('q'))}${stat(q.high_order,t('qh'))}${sc.length?stat(avg,t('avg')):''}</div>
+ <h3>${t('hSum')}</h3><p>${esc(r.summary)}</p>
+ ${sc.length?`<h3>${t('hScores')}</h3>`+sc.map(x=>`<div class="sc"><div>${esc(x.k)}<div class="bar"><i style="width:${x.v*10}%;background:${x.v>=7?'var(--ok)':x.v>=5?'var(--mid)':'var(--bad)'}"></i></div></div><b>${esc(x.v)}</b></div>`).join(''):''}
+ <h3>${t('hStages')}</h3>${(r.stages||[]).map(s=>`<div class="it"><span class="dot ${stc(s.status)}"></span><div><b>${esc(s.stage)}</b> ${esc(s.planned)}${s.fact?`<div>→ ${esc(s.fact)}</div>`:''}<div class="mut">${t(s.status)||''} ${s.time?'· '+esc(s.time):''}</div></div></div>`).join('')}
+ ${r.objectives?`<h3>${t('hObj')}</h3>`+r.objectives.map(o=>`<div class="it"><span class="dot ${stc(o.achieved)}"></span><div>${esc(o.objective)}<div class="mut">${esc(o.evidence)}</div></div></div>`).join(''):''}
+ ${r.students?`<h3>${t('hStud')}</h3><p>${esc(st.activity)}</p><p>${esc(st.understanding)}</p>${st.good?.length?`<b>${t('good')}</b><ul>${li(st.good)}</ul>`:''}${st.misconceptions?.length?`<b>${t('mis')}</b><ul>${li(st.misconceptions)}</ul>`:''}`:''}
+ ${q.examples?.length?`<ul class="mut">${li(q.examples)}</ul>`:''}
+ <h3>${t('hStr')}</h3><ul>${li(r.strengths)}</ul>
+ <h3>${t('hGrow')}</h3>${(r.growth||[]).map(g=>`<div class="grow"><b>${esc(g.skill)}</b>${g.why?`<div class="mut">${esc(g.why)}</div>`:''}<div>${t('method')}: ${esc(g.method)}</div>${g.next?`<div>${t('next')}: ${esc(g.next)}</div>`:''}</div>`).join('')}
+ ${r.student_tips?`<h3>${t('hTips')}</h3><ul>${li(r.student_tips)}</ul>`:''}
+ ${r.ksp_notes?.length?`<h3>${t('hKspQ')}</h3><ul>${li(r.ksp_notes)}</ul>`:''}
+ <details class="noprint" style="margin-top:12px"><summary>${t('hTr')}</summary><div class="box" style="max-height:400px">${(r._lines||[]).map(l=>`<div><span class="mut">${fmt(l.t)}</span> ${l.s=='?'?'':`<span class="sp s${l.s}">${t(l.s)}</span>`}${esc(l.x)}</div>`).join('')}</div></details>
+ <div class="row noprint"><button onclick="print()">${t('print')}</button><button class="sec" id="dlA">${t('dlA')}</button><button class="sec" id="dlT">${t('dlT')}</button></div>`;
+ $('rep').classList.remove('hide');
+ $('dlA').onclick=()=>audio?dl(audio,'urok-audio.'+(audio.name?.split('.').pop()||'webm')):alert(t('needAudio'));
+ $('dlT').onclick=()=>dl(new Blob([(r._lines||[]).map(l=>`[${fmt(l.t)}] ${l.s=='?'?'':t(l.s)+': '}${l.x}`).join('\n')],{type:'text/plain'}),'stenogramma.txt');
+}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+
+/* ---------- история ---------- */
+function save(r){const h=JSON.parse(LS.uHist||'[]'),sc=r.scores||[];
+ h.push({d:new Date().toLocaleDateString(),who:$('teacher').value,topic:$('topic').value,m:r.ksp_match,a:sc.length?+(sc.reduce((a,x)=>a+(+x.v||0),0)/sc.length).toFixed(1):null,q:r.questions?.high_order});
+ LS.uHist=JSON.stringify(h.slice(-100));hist()}
+function hist(){const h=JSON.parse(LS.uHist||'[]');
+ $('hist').innerHTML=h.length?`<table><tr><th>${t('date')}</th><th>${L=='kk'?'Мұғалім':'Учитель'}</th><th>${t('topic')}</th><th>${t('kspMatch')}</th><th>${t('avg')}</th></tr>${h.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.who)}</td><td>${esc(x.topic)}</td><td>${x.m??'—'}%</td><td>${x.a??'—'}</td></tr>`).join('')}</table>`:`<p class="mut">${t('noData')}</p>`}
+setL(L);
 </script>
 </body>
 </html>
