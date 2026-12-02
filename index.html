@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анализ урока по КСП</title>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:rgba(255,255,255,.75);--ink:#1d2433;--mut:#64708a;--acc:#1f6feb;--ok:#1a9b5b;--mid:#d89a00;--bad:#d64545;--line:#d9e0ea}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#e9f0fb,#f6f3ec)}
+header{padding:18px 16px 6px;max-width:980px;margin:auto}h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:980px;margin:auto;padding:10px 12px 60px;display:grid;gap:14px}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid #fff;border-radius:16px;padding:16px;box-shadow:0 6px 24px rgba(30,50,90,.07)}
+h2{font-size:17px;margin:0 0 10px}.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;margin-right:8px}
+textarea,input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 160px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--acc);color:#fff}
+button.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}button.red{background:var(--bad)}button:disabled{opacity:.45;cursor:default}
+video{width:100%;max-height:340px;background:#111;border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stat{background:#fff;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+#live{max-height:180px;overflow:auto;background:#fff;border-radius:10px;padding:10px;font-size:14px;margin-top:10px}
+#live .t{color:var(--mut);font-size:12px;margin-right:6px}
+.it{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}
+.dot{flex:0 0 12px;height:12px;border-radius:50%;margin-top:5px}
+.ok{background:var(--ok)}.mid{background:var(--mid)}.bad{background:var(--bad)}
+.mut{color:var(--mut);font-size:13px}.shots{display:flex;gap:6px;overflow:auto}.shots img{height:90px;border-radius:8px}
+#ai{white-space:pre-wrap;background:#fff;border-radius:10px;padding:12px}
+.hide{display:none}details summary{cursor:pointer;color:var(--acc);font-weight:600}
+@media print{body{background:#fff}.noprint,header p{display:none}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>📋 Анализ урока по КСП</h1><p>Камера записывает урок → программа распознаёт речь учителя → отчёт: что выполнено по плану, что пропущено, рекомендации.</p></header>
+<main>
+
+<section class="card noprint">
+<h2><span class="step">1</span>КСП урока</h2>
+<div class="row">
+<input id="teacher" placeholder="ФИО учителя">
+<input id="subject" placeholder="Предмет, класс">
+<input id="topic" placeholder="Тема урока">
+</div>
+<p class="mut">Загрузите КСП (.docx) или вставьте текст. Ниже появится список пунктов плана — лишнее можно удалить (1 строка = 1 пункт).</p>
+<input type="file" id="file" accept=".docx,.txt">
+<textarea id="ksp" placeholder="Цели обучения, этапы урока, действия учителя и учеников, оценивание…" style="margin-top:8px"></textarea>
+<button class="sec" id="parse" style="margin-top:8px">Выделить пункты плана</button>
+<textarea id="items" placeholder="Пункты плана для проверки (по одному в строке)" style="margin-top:8px"></textarea>
+</section>
+
+<section class="card noprint">
+<h2><span class="step">2</span>Запись урока</h2>
+<div class="row">
+<select id="lang"><option value="ru-RU">Язык урока: русский</option><option value="kk-KZ">Сабақ тілі: қазақша</option><option value="en-US">English</option></select>
+<button id="start">▶ Начать запись</button>
+<button id="stop" class="red" disabled>■ Остановить</button>
+</div>
+<video id="cam" muted playsinline style="margin-top:10px"></video>
+<div class="stats">
+<div class="stat"><b id="sTime">00:00</b><span>длительность</span></div>
+<div class="stat"><b id="sWords">0</b><span>слов распознано</span></div>
+<div class="stat"><b id="sQ">0</b><span>вопросов</span></div>
+<div class="stat"><b id="sTalk">0%</b><span>время речи</span></div>
+</div>
+<div id="live"><span class="mut">Здесь будет текст урока…</span></div>
+<p class="mut">Нужен Google Chrome и интернет (распознавание речи). Камеру ставьте так, чтобы был хорошо слышен учитель.</p>
+</section>
+
+<section class="card hide" id="repCard">
+<h2>📄 Отчёт об уроке</h2>
+<div id="head"></div>
+<div class="stats" id="repStats"></div>
+<h3>Выполнение КСП</h3>
+<div id="cover"></div>
+<h3>Методические приёмы, замеченные на уроке</h3>
+<div id="tech"></div>
+<h3>Рекомендации</h3>
+<ul id="recs"></ul>
+<h3>Кадры урока</h3>
+<div class="shots" id="shots"></div>
+<div class="card noprint" style="margin-top:12px">
+<h3 style="margin-top:0">🤖 Глубокий анализ ИИ (необязательно)</h3>
+<p class="mut">Нужен ключ Claude API (console.anthropic.com). Ключ хранится только в этом браузере.</p>
+<div class="row"><input id="key" type="password" placeholder="sk-ant-…"><button id="aiBtn">Анализ ИИ</button></div>
+</div>
+<div id="ai" class="hide"></div>
+<details class="noprint" style="margin-top:12px"><summary>Полная стенограмма</summary><div id="full" class="mut"></div></details>
+<div class="row noprint" style="margin-top:14px">
+<button onclick="print()">🖨 Печать / PDF</button>
+<button class="sec" id="dlVid">⬇ Видео урока</button>
+<button class="sec" id="dlTxt">⬇ Стенограмма .txt</button>
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let rec,chunks=[],stream,sr,t0,timer,lines=[],talkMs=0,silMs=0,shots=[],ana,running=false;
+
+/* ---------- КСП ---------- */
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.name.endsWith('.docx')){const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});$('ksp').value=r.value}
+  else $('ksp').value=await f.text();
+  parse();
+};
+$('parse').onclick=parse;
+function parse(){
+  const seen=new Set();
+  const out=$('ksp').value.split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim())
+   .filter(s=>s.length>=18&&s.length<=350&&!/^(дата|күні|сынып|класс|школа|мектеп|ф\.?и\.?о|аты-жөні|педагог|количество|қатысқандар)/i.test(s))
+   .filter(s=>{const k=s.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,45);
+  $('items').value=out.join('\n');
+}
+
+/* ---------- словари ---------- */
+const Q=/^(кто|что|почему|зачем|как|какой|какая|какие|каким|где|когда|сколько|можно ли|разве|кім|не\b|неге|неліктен|қалай|қандай|қайда|қашан|қанша|нешеу|why|what|how|who|where|when)/i;
+const TECH={
+ 'Целеполагание / цель урока':/цель|задач|мақсат|бүгін біз|сегодня мы|тема урока|сабақтың тақырыбы/i,
+ 'Актуализация, домашнее задание':/домашн|үй тапсырма|вспомним|еске түсір|прошлом уроке|өткен сабақ/i,
+ 'Критерии оценивания / дескрипторы':/критери|дескриптор|бағалау|оценива|балл|ұпай/i,
+ 'Обратная связь, похвала':/молодец|отлично|умница|правильно|жарайсың|керемет|дұрыс|жақсы|тамаша|бәрекелді|well done|great/i,
+ 'Групповая / парная работа':/групп|топ|пар[аеу]|жұпта|команд|бірлесіп/i,
+ 'Дифференциация, разноуровневые задания':/уровн|деңгей|дифференц|қосымша тапсырма|дополнительн/i,
+ 'Работа с учебником / ресурсами':/учебник|оқулық|слайд|видео|карточк|парақ|рабочий лист/i,
+ 'Рефлексия':/рефлекси|что нового|не білдік|понравил|ұнады|итог урока|қорытынд|подведем итог/i,
+ 'Домашнее задание (выдача)':/запишите домашн|домашнее задание|үйге тапсырма|үй жұмысы/i,
+ 'Физминутка / смена активности':/физминут|сергіту|встаньте|орнымыздан тұр/i
+};
+const stem=w=>w.toLowerCase().replace(/[^a-zа-яёәіңғүұқөһ0-9]/gi,'').slice(0,5);
+
+/* ---------- запись ---------- */
+$('start').onclick=async()=>{
+  try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch(e){alert('Нет доступа к камере/микрофону: '+e.message);return}
+  $('cam').srcObject=stream;$('cam').play();
+  chunks=[];lines=[];shots=[];talkMs=silMs=0;$('live').innerHTML='';
+  rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000);
+  // уровень звука
+  const ac=new AudioContext(),src=ac.createMediaStreamSource(stream);ana=ac.createAnalyser();ana.fftSize=1024;src.connect(ana);
+  const buf=new Float32Array(ana.fftSize);
+  t0=Date.now();running=true;
+  timer=setInterval(()=>{
+    ana.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;
+    Math.sqrt(s/buf.length)>0.02?talkMs+=250:silMs+=250;
+    const el=(Date.now()-t0)/1000;$('sTime').textContent=fmt(el);
+    $('sTalk').textContent=Math.round(100*talkMs/Math.max(1,talkMs+silMs))+'%';
+    if(Math.floor(el)%120===5&&!shots.some(x=>Math.abs(x.t-el)<10))snap(el);
+  },250);
+  startSR();
+  $('start').disabled=true;$('stop').disabled=false;
+};
+function startSR(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('live').innerHTML='<b style="color:#d64545">Браузер не поддерживает распознавание речи — откройте в Google Chrome.</b>';return}
+  sr=new SR();sr.lang=$('lang').value;sr.continuous=true;sr.interimResults=false;
+  sr.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){
+    const txt=e.results[i][0].transcript.trim();if(!txt)continue;
+    const t=(Date.now()-t0)/1000;lines.push({t,txt});
+    const d=document.createElement('div');d.innerHTML=`<span class="t">${fmt(t)}</span>`;d.append(txt);$('live').append(d);$('live').scrollTop=1e9;
+    $('sWords').textContent=lines.reduce((a,l)=>a+l.txt.split(/\s+/).length,0);
+    $('sQ').textContent=countQ();
+  }};
+  sr.onend=()=>{if(running)try{sr.start()}catch(e){}};
+  sr.start();
+}
+function snap(t){const v=$('cam'),c=document.createElement('canvas');c.width=320;c.height=320*v.videoHeight/v.videoWidth||240;c.getContext('2d').drawImage(v,0,0,c.width,c.height);shots.push({t,src:c.toDataURL('image/jpeg',.6)})}
+$('stop').onclick=()=>{
+  running=false;snap((Date.now()-t0)/1000);clearInterval(timer);sr&&sr.stop();rec.stop();stream.getTracks().forEach(t=>t.stop());
+  $('start').disabled=false;$('stop').disabled=true;setTimeout(report,600);
+};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+const countQ=()=>lines.filter(l=>Q.test(l.txt)||/\?/.test(l.txt)||/ ма$| ме$| ба$| бе$| па$| пе$/.test(l.txt)).length;
+
+/* ---------- отчёт ---------- */
+function report(){
+  const dur=(Date.now()-t0)/1000,all=lines.map(l=>l.txt).join(' '),words=all.split(/\s+/).filter(Boolean).length;
+  const tset=new Set(all.split(/\s+/).map(stem).filter(w=>w.length>=4));
+  const items=$('items').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  let done=0,part=0,miss=[];
+  $('cover').innerHTML=items.map(it=>{
+    const ws=[...new Set(it.split(/\s+/).map(stem).filter(w=>w.length>=4))];
+    const hit=ws.filter(w=>tset.has(w)),r=ws.length?hit.length/ws.length:0;
+    const first=lines.find(l=>hit.some(h=>l.txt.toLowerCase().includes(h)));
+    const cls=r>=.35?'ok':r>=.15?'mid':'bad';cls=='ok'?done++:cls=='mid'?part++:miss.push(it);
+    return `<div class="it"><span class="dot ${cls}"></span><div>${esc(it)}<div class="mut">${cls=='ok'?'✔ выполнено':cls=='mid'?'◐ частично':'✘ не прозвучало на уроке'}${first&&cls!='bad'?' · ≈ '+fmt(first.t):''} · совпадение ${Math.round(r*100)}%</div></div></div>`}).join('')||'<p class="mut">Пункты КСП не заданы.</p>';
+  const tech=Object.entries(TECH).map(([k,re])=>{const f=lines.filter(l=>re.test(l.txt));return{k,n:f.length,t:f[0]&&f[0].t}});
+  $('tech').innerHTML=tech.map(x=>`<div class="it"><span class="dot ${x.n?'ok':'bad'}"></span><div>${x.k}<div class="mut">${x.n?`встречается ${x.n} раз(а), впервые ≈ ${fmt(x.t)}`:'не обнаружено'}</div></div></div>`).join('');
+  const q=countQ(),talk=Math.round(100*talkMs/Math.max(1,talkMs+silMs)),wpm=Math.round(words/Math.max(1,dur/60)),pct=items.length?Math.round(100*(done+part/2)/items.length):0;
+  $('head').innerHTML=`<p><b>Учитель:</b> ${esc($('teacher').value||'—')}<br><b>Предмет, класс:</b> ${esc($('subject').value||'—')}<br><b>Тема:</b> ${esc($('topic').value||'—')}<br><b>Дата:</b> ${new Date().toLocaleString('ru')}</p>`;
+  $('repStats').innerHTML=[[fmt(dur),'длительность'],[pct+'%','выполнение КСП'],[done+' / '+part+' / '+miss.length,'вып. / част. / нет'],[q,'вопросов классу'],[talk+'%','звучала речь'],[wpm,'слов в минуту']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  const R=[];
+  if(miss.length)R.push(`Не прозвучали пункты КСП (${miss.length}): «${miss.slice(0,3).map(esc).join('», «')}»${miss.length>3?' и др.':''}. Проверьте тайминг этапов.`);
+  tech.forEach(x=>{if(!x.n)R.push({'Целеполагание / цель урока':'Озвучить цель урока и тему в начале, вместе с учащимися.','Критерии оценивания / дескрипторы':'Проговорить критерии оценивания и дескрипторы до выполнения заданий.','Обратная связь, похвала':'Чаще давать устную обратную связь и поощрение.','Рефлексия':'Провести рефлексию в конце урока.','Домашнее задание (выдача)':'Чётко объявить домашнее задание с объяснением.','Групповая / парная работа':'Добавить парную/групповую работу для активности учащихся.','Дифференциация, разноуровневые задания':'Предусмотреть задания разного уровня сложности.'}[x.k]||null)});
+  if(q<Math.max(5,dur/60/3))R.push(`Мало вопросов классу (${q}). Рекомендуется открытые вопросы высокого порядка (почему? как докажешь?).`);
+  if(talk>80)R.push(`Речь звучала ${talk}% времени — вероятно, учитель много говорит сам. Оставляйте время на самостоятельную работу учеников.`);
+  if(wpm>150)R.push(`Высокий темп речи (${wpm} слов/мин). Говорите медленнее.`);
+  if(!R.length)R.push('Урок соответствует КСП, существенных замечаний нет.');
+  $('recs').innerHTML=R.filter(Boolean).map(r=>`<li>${r}</li>`).join('');
+  $('shots').innerHTML=shots.map(s=>`<figure style="margin:0"><img src="${s.src}"><figcaption class="mut">${fmt(s.t)}</figcaption></figure>`).join('');
+  $('full').innerHTML=lines.map(l=>`<div><b>${fmt(l.t)}</b> ${esc(l.txt)}</div>`).join('')||'—';
+  $('repCard').classList.remove('hide');$('repCard').scrollIntoView({behavior:'smooth'});
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const transcript=()=>lines.map(l=>`[${fmt(l.t)}] ${l.txt}`).join('\n');
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+$('dlVid').onclick=()=>dl(new Blob(chunks,{type:'video/webm'}),'urok.webm');
+$('dlTxt').onclick=()=>dl(new Blob([transcript()],{type:'text/plain'}),'stenogramma.txt');
+
+/* ---------- ИИ ---------- */
+$('key').value=localStorage.urokKey||'';
+$('aiBtn').onclick=async()=>{
+  const key=$('key').value.trim();if(!key)return alert('Вставьте ключ API');localStorage.urokKey=key;
+  $('ai').classList.remove('hide');$('ai').textContent='⏳ Анализ…';
+  const prompt=`Ты — методист-эксперт по обновлённому содержанию образования Казахстана. Проанализируй урок учителя, сравнив КСП (план) и стенограмму урока (речь распознана автоматически, возможны ошибки).
+Учитель: ${$('teacher').value}; предмет/класс: ${$('subject').value}; тема: ${$('topic').value}.
+Метрики: длительность ${$('sTime').textContent}, вопросов ${countQ()}, речь звучала ${$('sTalk').textContent} времени.
+
+=== КСП ===
+${$('ksp').value.slice(0,12000)}
+
+=== СТЕНОГРАММА ===
+${transcript().slice(0,40000)}
+
+Напиши отчёт на языке урока (${$('lang').selectedOptions[0].text}), структура:
+1. Краткая оценка урока (2–3 предложения).
+2. Что выполнено по КСП (с временем по стенограмме).
+3. Что было запланировано, но не сделано или сделано не полностью.
+4. Что учителю нужно было сделать (по этапам урока, конкретно).
+5. Сильные стороны.
+6. Рекомендации на следующий урок (5 пунктов).
+7. Оценка по 10-балльной шкале: целеполагание, структура, активность учеников, оценивание (ФО), обратная связь, тайм-менеджмент.
+Без markdown-разметки звёздочками, простым текстом с нумерацией.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content:prompt}]})});
+    const j=await r.json();$('ai').textContent=j.content?j.content.map(c=>c.text||'').join(''):'Ошибка: '+JSON.stringify(j.error||j);
+  }catch(e){$('ai').textContent='Ошибка сети: '+e.message}
+};
+</script>
+</body>
+</html>
