@@ -32,7 +32,7 @@ video{width:100%;max-height:340px;background:#111;border-radius:12px}
 </style>
 </head>
 <body>
-<header><h1>📋 Анализ урока по КСП</h1><p>Камера записывает урок → программа распознаёт речь учителя → отчёт: что выполнено по плану, что пропущено, рекомендации.</p></header>
+<header><h1>📋 Анализ урока по КСП</h1><p>Запись аудио урока → программа распознаёт речь учителя → отчёт: соответствует ли урок КСП и что улучшить для профессионального роста.</p></header>
 <main>
 
 <section class="card noprint">
@@ -56,7 +56,7 @@ video{width:100%;max-height:340px;background:#111;border-radius:12px}
 <button id="start">▶ Начать запись</button>
 <button id="stop" class="red" disabled>■ Остановить</button>
 </div>
-<video id="cam" muted playsinline style="margin-top:10px"></video>
+<div id="mic" style="margin-top:10px;height:10px;border-radius:6px;background:#dde4ee;overflow:hidden"><div id="lvl" style="height:100%;width:0;background:var(--ok);transition:width .2s"></div></div>
 <div class="stats">
 <div class="stat"><b id="sTime">00:00</b><span>длительность</span></div>
 <div class="stat"><b id="sWords">0</b><span>слов распознано</span></div>
@@ -64,7 +64,7 @@ video{width:100%;max-height:340px;background:#111;border-radius:12px}
 <div class="stat"><b id="sTalk">0%</b><span>время речи</span></div>
 </div>
 <div id="live"><span class="mut">Здесь будет текст урока…</span></div>
-<p class="mut">Нужен Google Chrome и интернет (распознавание речи). Камеру ставьте так, чтобы был хорошо слышен учитель.</p>
+<p class="mut">Нужен Google Chrome и интернет (распознавание речи). Положите телефон/ноутбук ближе к учителю; экран не выключайте во время записи.</p>
 </section>
 
 <section class="card hide" id="repCard">
@@ -75,10 +75,10 @@ video{width:100%;max-height:340px;background:#111;border-radius:12px}
 <div id="cover"></div>
 <h3>Методические приёмы, замеченные на уроке</h3>
 <div id="tech"></div>
-<h3>Рекомендации</h3>
+<h3>Сильные стороны учителя</h3>
+<ul id="plus"></ul>
+<h3>Что улучшить для развития</h3>
 <ul id="recs"></ul>
-<h3>Кадры урока</h3>
-<div class="shots" id="shots"></div>
 <div class="card noprint" style="margin-top:12px">
 <h3 style="margin-top:0">🤖 Глубокий анализ ИИ (необязательно)</h3>
 <p class="mut">Нужен ключ Claude API (console.anthropic.com). Ключ хранится только в этом браузере.</p>
@@ -88,7 +88,7 @@ video{width:100%;max-height:340px;background:#111;border-radius:12px}
 <details class="noprint" style="margin-top:12px"><summary>Полная стенограмма</summary><div id="full" class="mut"></div></details>
 <div class="row noprint" style="margin-top:14px">
 <button onclick="print()">🖨 Печать / PDF</button>
-<button class="sec" id="dlVid">⬇ Видео урока</button>
+<button class="sec" id="dlVid">⬇ Аудио урока</button>
 <button class="sec" id="dlTxt">⬇ Стенограмма .txt</button>
 </div>
 </section>
@@ -132,9 +132,8 @@ const stem=w=>w.toLowerCase().replace(/[^a-zа-яёәіңғүұқөһ0-9]/gi,'')
 
 /* ---------- запись ---------- */
 $('start').onclick=async()=>{
-  try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch(e){alert('Нет доступа к камере/микрофону: '+e.message);return}
-  $('cam').srcObject=stream;$('cam').play();
-  chunks=[];lines=[];shots=[];talkMs=silMs=0;$('live').innerHTML='';
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('Нет доступа к микрофону: '+e.message);return}
+    chunks=[];lines=[];talkMs=silMs=0;$('live').innerHTML='';
   rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000);
   // уровень звука
   const ac=new AudioContext(),src=ac.createMediaStreamSource(stream);ana=ac.createAnalyser();ana.fftSize=1024;src.connect(ana);
@@ -142,10 +141,9 @@ $('start').onclick=async()=>{
   t0=Date.now();running=true;
   timer=setInterval(()=>{
     ana.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;
-    Math.sqrt(s/buf.length)>0.02?talkMs+=250:silMs+=250;
+    const rms=Math.sqrt(s/buf.length);rms>0.02?talkMs+=250:silMs+=250;$('lvl').style.width=Math.min(100,rms*800)+'%';
     const el=(Date.now()-t0)/1000;$('sTime').textContent=fmt(el);
     $('sTalk').textContent=Math.round(100*talkMs/Math.max(1,talkMs+silMs))+'%';
-    if(Math.floor(el)%120===5&&!shots.some(x=>Math.abs(x.t-el)<10))snap(el);
   },250);
   startSR();
   $('start').disabled=true;$('stop').disabled=false;
@@ -164,9 +162,8 @@ function startSR(){
   sr.onend=()=>{if(running)try{sr.start()}catch(e){}};
   sr.start();
 }
-function snap(t){const v=$('cam'),c=document.createElement('canvas');c.width=320;c.height=320*v.videoHeight/v.videoWidth||240;c.getContext('2d').drawImage(v,0,0,c.width,c.height);shots.push({t,src:c.toDataURL('image/jpeg',.6)})}
 $('stop').onclick=()=>{
-  running=false;snap((Date.now()-t0)/1000);clearInterval(timer);sr&&sr.stop();rec.stop();stream.getTracks().forEach(t=>t.stop());
+  running=false;clearInterval(timer);sr&&sr.stop();rec.stop();stream.getTracks().forEach(t=>t.stop());
   $('start').disabled=false;$('stop').disabled=true;setTimeout(report,600);
 };
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -197,14 +194,15 @@ function report(){
   if(wpm>150)R.push(`Высокий темп речи (${wpm} слов/мин). Говорите медленнее.`);
   if(!R.length)R.push('Урок соответствует КСП, существенных замечаний нет.');
   $('recs').innerHTML=R.filter(Boolean).map(r=>`<li>${r}</li>`).join('');
-  $('shots').innerHTML=shots.map(s=>`<figure style="margin:0"><img src="${s.src}"><figcaption class="mut">${fmt(s.t)}</figcaption></figure>`).join('');
+  const P=tech.filter(x=>x.n).map(x=>x.k+` (${x.n} раз)`);if(done)P.unshift(`Выполнено ${done} из ${items.length} пунктов КСП`);if(q>=Math.max(5,dur/60/3))P.push(`Активно задаёт вопросы классу (${q})`);if(talk<=70&&dur>300)P.push('Оставляет время на работу учеников');
+  $('plus').innerHTML=(P.length?P:['Недостаточно данных']).map(x=>`<li>${x}</li>`).join('');
   $('full').innerHTML=lines.map(l=>`<div><b>${fmt(l.t)}</b> ${esc(l.txt)}</div>`).join('')||'—';
   $('repCard').classList.remove('hide');$('repCard').scrollIntoView({behavior:'smooth'});
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const transcript=()=>lines.map(l=>`[${fmt(l.t)}] ${l.txt}`).join('\n');
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-$('dlVid').onclick=()=>dl(new Blob(chunks,{type:'video/webm'}),'urok.webm');
+$('dlVid').onclick=()=>dl(new Blob(chunks,{type:rec.mimeType||'audio/webm'}),'urok-audio.webm');
 $('dlTxt').onclick=()=>dl(new Blob([transcript()],{type:'text/plain'}),'stenogramma.txt');
 
 /* ---------- ИИ ---------- */
@@ -228,7 +226,7 @@ ${transcript().slice(0,40000)}
 3. Что было запланировано, но не сделано или сделано не полностью.
 4. Что учителю нужно было сделать (по этапам урока, конкретно).
 5. Сильные стороны.
-6. Рекомендации на следующий урок (5 пунктов).
+6. Зоны роста учителя: 3 главных навыка для развития, к каждому — конкретный приём/метод (Блум, ФО, критериальное оценивание, коллаборативная среда, вопросы высокого порядка) и как применить на следующем уроке.
 7. Оценка по 10-балльной шкале: целеполагание, структура, активность учеников, оценивание (ФО), обратная связь, тайм-менеджмент.
 Без markdown-разметки звёздочками, простым текстом с нумерацией.`;
   try{
