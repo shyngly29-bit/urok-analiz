@@ -47,6 +47,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600}
  <select id="mode" style="margin-bottom:10px;font-weight:600"><option value="lesson" data-t="mLesson"></option><option value="fest" data-t="mFest"></option></select>
  <h2><span class="step">1</span><span data-t="s1"></span></h2>
  <div class="row"><input id="teacher" data-p="teacher"><input id="subject" data-p="subject"><input id="topic" data-p="topic"></div>
+ <div class="row"><input id="tPos" placeholder="Лауазымы, санаты / Должность, категория"><input id="obsName" placeholder="Бақылаушы ТАӘ / ФИО наблюдателя"><input id="obsPos" placeholder="Бақылаушы лауазымы / Должность"><input id="school" placeholder="Білім беру ұйымы / Школа"></div>
  <p class="mut" data-t="kspHint"></p>
  <input type="file" id="file" accept=".docx,.txt">
  <textarea id="ksp" data-p="kspPh" style="margin-top:8px"></textarea>
@@ -246,7 +247,13 @@ ${lines.map(l=>`[${fmt(l.t)}] ${l.s}: ${l.x}`).join('\n').slice(0,60000)}
 "growth": [{"skill":"навык для развития","why":"что было на уроке (факт)","method":"конкретный метод/приём","next":"что именно сделать на следующем уроке"}] (3-4 пункта),
 "student_tips": ["как поднять знания и результаты учеников по этой теме"] (3-4),
 "ksp_notes": ["замечания к самому КСП: чего не хватает, что улучшить"],
-"scores": [{"k":"название","v":1-10}] по критериям: ${T[L].scoreNames}}`};
+"obs159": [{"n": номер критерия 1-33, "v": 0|1|2|3|null, "c": "кратко, почему (факт из урока)"}] — оценка ВСЕХ 33 критериев листа наблюдения урока (приказ №159) по шкале: 0 — не наблюдается, 1 — частично, 2 — в основном, 3 — полностью. Если по аудио и КСП критерий честно оценить нельзя (дресс-код, экран, тетради и т.п.) — "v": null,
+"obs_goals": "цели обучения по учебной программе из КСП (коды и формулировки)",
+"obs_topic": "тема урока и цели урока",
+"obs_recs": "рекомендации для графы «ұсыныстар» листа наблюдения, 3-5 предложений на казахском языке",
+"scores": [{"k":"название","v":1-10}] по критериям: ${T[L].scoreNames}}
+Критерии листа наблюдения №159:
+${C159.map((c,i)=>`${i+1}. ${c[1]}`).join('\n')}`};
 
 const FEST=()=>{const lg=L=='kk'?'на казахском языке':'на русском языке';return `Ты — член жюри республиканского конкурса «Педагогикалық идеялар фестивалі» (РНПЦ «Дарын»). Участник-педагог представляет ТАРАТУҒА ЛАЙЫҚТЫ ПЕДАГОГИКАЛЫҚ ИДЕЯ в формате TEDx, регламент 7 минут (фактически ${fmt(durS)}).
 Участник: ${$('teacher').value}; направление/предмет: ${$('subject').value}; название идеи: ${$('topic').value}.
@@ -304,12 +311,47 @@ function render(r){
  <h3>${t('hGrow')}</h3>${(r.growth||[]).map(g=>`<div class="grow"><b>${esc(g.skill)}</b>${g.why?`<div class="mut">${esc(g.why)}</div>`:''}<div>${t('method')}: ${esc(g.method)}</div>${g.next?`<div>${t('next')}: ${esc(g.next)}</div>`:''}</div>`).join('')}
  ${r.student_tips?`<h3>${t('hTips')}</h3><ul>${li(r.student_tips)}</ul>`:''}
  ${r.ksp_notes?.length?`<h3>${t('hKspQ')}</h3><ul>${li(r.ksp_notes)}</ul>`:''}
+ ${obsHTML(r)}
  <details class="noprint" style="margin-top:12px"><summary>${t('hTr')}</summary><div class="box" style="max-height:400px">${(r._lines||[]).map(l=>`<div><span class="mut">${fmt(l.t)}</span> ${l.s=='?'?'':`<span class="sp s${l.s}">${t(l.s)}</span>`}${esc(l.x)}</div>`).join('')}</div></details>
- <div class="row noprint"><button onclick="print()">${t('print')}</button><button class="sec" id="dlA">${t('dlA')}</button><button class="sec" id="dlT">${t('dlT')}</button></div>`;
+ <div class="row noprint"><button onclick="print()">${t('print')}</button><button class="sec" id="dlA">${t('dlA')}</button><button class="sec" id="dlT">${t('dlT')}</button>${r.obs159?.length?`<button id="dlO">⬇ Бақылау парағы №159 (Word)</button>`:''}</div>`;
  $('rep').classList.remove('hide');
  $('dlA').onclick=()=>audio?dl(audio,'urok-audio.'+(audio.name?.split('.').pop()||'webm')):alert(t('needAudio'));
+ if($('dlO'))$('dlO').onclick=()=>obsDocx(r).catch(e=>alert(e.message));
  $('dlT').onclick=()=>dl(new Blob([(r._lines||[]).map(l=>`[${fmt(l.t)}] ${l.s=='?'?'':t(l.s)+': '}${l.x}`).join('\n')],{type:'text/plain'}),'stenogramma.txt');
 }
+const C159=[[5, "оқыту мақсаттарына (күтілетін нәтижелерге) сәйкес келеді"], [6, "нақты және барлық білім алушылар (тәрбиеленушілер) үшін қолжетімді"], [7, "сабақ белгіленген уақытта өткізіледі, регламент сақталады. Қатысушылардың белсенді қатысуына (пікір білдіруге, сұрақтар қоюға) мүмкіндігі бар."], [9, "мақсатқа және күтілетін нәтижелерге сәйкес келеді"], [10, "жас ерекшеліктеріне сәйкес келеді"], [11, "білім беру қажеттіліктеріне сәйкес келеді"], [13, "мақсатқа және күтілетін нәтижелерге сәйкес келеді"], [14, "жас ерекшеліктеріне сәйкес келеді"], [15, "сабақтың (оқу сабағының, іс-шараның) барлық кезеңдерінде білім алушыларды (тәрбиеленушілерді) өзін-өзі бағалау процесіне тарту жоспарланады"], [18, "терминдер мен ұғымдарды жүйелі және өзара байланысты меңгеру көрініс табады"], [19, "әртүрлі дереккөздерден ақпаратты іздеу, алу және түсіндіру дағдыларын дамытуға бағытталған тапсырмалар қолданылады"], [20, "білім алушылар материалды практикалық қолдану тәсілдерін анықтауға тартылады"], [22, "ЦБР жеке қажеттіліктерді ескере отырып пайдаланылады"], [24, "оқыту әдістері білім алушылардың (тәрбиеленушілердің) өзара әрекеттесуіне ықпал етеді"], [25, "білім беру қажеттіліктері мен жеке ерекшеліктері ескеріледі"], [26, "тапсырмалар мен ресурстарды саралау білім беру қажеттіліктеріне сәйкес келеді (оның ішінде оқу нәтижелері төмен білім алушылар үшін қосымша нұсқаулар беріледі)"], [27, "сабақтың барлық кезеңдерінде білім алушылардың тақырыпқа танымдық қызығушылығын арттыру тәсілдерін қолданады (іс-әрекет түрлерін ауыстыру, эмоционалдылық, көзбен байланыс орнату, есімімен атау)"], [29, "сабақтың (оқу сабағының, іс-шараның) құрылымы сақталады, бұл ретте педагог білім алушылардың (тәрбиеленушілердің) қажеттіліктеріне сәйкес өзгерістер енгізу қажеттілігіне икемді әрекет етеді"], [30, "уақыт ұтымды бөлінеді (тайм-менеджмент сақталады)"], [31, "барлық білім алушылардың (тәрбиеленушілердің) сабаққа қатысуы қамтамасыз етіледі"], [32, "педагог пен білім алушылардың (тәрбиеленушілердің) сауатты сөйлеу (балама коммуникация) теңгерімі сақталады"], [34, "жеке ерекшеліктері мен қажеттіліктерін ескере отырып, өзара әрекеттесудің әртүрлі формаларын қолдануда теңгерім (ұтымдылық) сақталады (топтық жұмыс кезінде рөлдер бөлінеді)"], [35, "білім алушылар (тәрбиеленушілер) талқылауларға белсенді қатысады"], [38, "білім алушылар (тәрбиеленушілер) білімді қоғамның, экологияның және елдің дамуымен байланыстыра отырып, өз оқуының практикалық және әлеуметтік маңыздылығын сезінеді"], [39, "білім алушылар (тәрбиеленушілер) саналы тәртіпті көрсетеді, кешікпейді, дресс-кодты сақтайды, бір-бірінің жеке шекараларын құрметтейді"], [40, "тапсырмаларды орындау кезінде академиялық адалдықты қамтамасыз ете отырып, \"Еңбегі адал\" қағидаты сақталады"], [41, "білім алушылар (тәрбиеленушілер) мемлекеттік рәміздерге, тілге және ұлттық дәстүрлерге терең құрмет көрсетеді, туған мәдениетіне қызығушылықпен бойлайды."], [44, "бағалау әдістері, құралдары барлық білім алушылардың (тәрбиеленушілердің) сабақтың (оқу сабағының, іс-шараның) мақсаттары мен күтілетін нәтижелеріне қол жеткізуіне ықпал етеді"], [45, "уақтылы кері байланыс, дағдыларды дамыту бойынша ұсынымдар беріледі (қажет болған жағдайда бағалау құралдарын пайдалана отырып)"], [46, "сабақтың (оқу сабағының, іс-шараның) барлық кезеңдерінде өзін-өзі бағалауға мүмкіндік береді"], [47, "рефлексия сабақтың мақсаттары мен күтілетін нәтижелеріне сәйкес келеді, дағдыларды дамыту жоспарланады"], [50, "сабақты (оқу сабағын, іс-шараны) бағалау білім алушылардың мақсаттарға (күтілетін нәтижелерге) қол жеткізуі негізінде жүргізіледі"], [51, "Сабақ (оқу сабағы, іс-шара) сапасын бағалау негізінде және практиканы дамыту бойынша бағыттар мен нақты іс-әрекеттер айқындалады"]];
+const TPL159='../forms/159.docx';
+['tPos','obsName','obsPos','school'].forEach(id=>{const e=$(id);e.value=LS['o_'+id]||'';e.oninput=()=>LS['o_'+id]=e.value});
+function obsHTML(r){if(!r.obs159?.length)return'';const m={};r.obs159.forEach(o=>m[o.n]=o);let sum=0;
+ const rows=C159.map((c,i)=>{const o=m[i+1]||{};const v=o.v==null?null:+o.v;if(v!=null)sum+=v;
+  return `<tr><td>${i+1}</td><td>${esc(c[1].length>110?c[1].slice(0,110)+'…':c[1])}</td><td style="text-align:center"><b>${v==null?'—':v}</b></td><td class="mut">${esc(o.c||'')}</td></tr>`}).join('');
+ return `<h3>📋 ${L=='kk'?'Сабақты бақылау парағы (№159)':'Лист наблюдения урока (№159)'} — ${sum} / 99</h3>
+ <p class="mut">${L=='kk'?'0 — байқалмайды, 1 — ішінара, 2 — негізінен, 3 — толық. «—» — аудиодан анықталмайды, бақылаушы өзі толтырады.':'0 — не наблюдается, 1 — частично, 2 — в основном, 3 — полностью. «—» — по аудио не определить, заполняет наблюдатель.'}</p>
+ <div class="box" style="max-height:420px"><table style="width:100%;border-collapse:collapse;font-size:13px">${rows}</table></div>
+ ${r.obs_recs?`<p><b>Ұсыныстар:</b> ${esc(r.obs_recs)}</p>`:''}`}
+const loadJS=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function obsDocx(r){
+ if(!window.JSZip)await loadJS('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+ const z=await JSZip.loadAsync(await (await fetch(TPL159)).arrayBuffer());
+ const doc=new DOMParser().parseFromString(await z.file('word/document.xml').async('string'),'application/xml');
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',E=n=>doc.createElementNS(W,'w:'+n);
+ const kids=(n,k)=>[...n.childNodes].filter(x=>x.localName==k);
+ const run=(text,b)=>{const rr=E('r'),pr=E('rPr'),f=E('rFonts');['ascii','hAnsi','cs'].forEach(a=>f.setAttributeNS(W,'w:'+a,'Times New Roman'));pr.appendChild(f);
+  if(b){pr.appendChild(E('b'))}const sz=E('sz');sz.setAttributeNS(W,'w:val','20');pr.appendChild(sz);rr.appendChild(pr);
+  String(text).split('\n').forEach((ln,i)=>{if(i)rr.appendChild(E('br'));const tt=E('t');tt.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');tt.textContent=ln;rr.appendChild(tt)});return rr};
+ const put=(tc,text,center)=>{if(text==null||text==='')return;let p=kids(tc,'p')[0];if(!p){p=E('p');tc.appendChild(p)}
+  if(center){let ppr=kids(p,'pPr')[0];if(!ppr){ppr=E('pPr');p.insertBefore(ppr,p.firstChild)}kids(ppr,'jc').forEach(x=>ppr.removeChild(x));const j=E('jc');j.setAttributeNS(W,'w:val','center');const rp=kids(ppr,'rPr')[0]||kids(ppr,'sectPr')[0]||kids(ppr,'pPrChange')[0];rp?ppr.insertBefore(j,rp):ppr.appendChild(j)}p.appendChild(run(text,center))};
+ const add=(tc,text)=>{if(!text)return;const p=E('p');p.appendChild(run(text));tc.appendChild(p)};
+ const T=doc.getElementsByTagNameNS(W,'tbl'),R=t=>kids(t,'tr'),C=tr=>kids(tr,'tc');
+ const h=R(T[0]);put(C(h[0])[1],$('teacher').value);put(C(h[0])[3],$('obsName').value);put(C(h[1])[1],$('tPos').value);put(C(h[1])[3],$('obsPos').value);
+ put(C(h[2])[1],$('subject').value);put(C(h[3])[1],$('school').value);put(C(h[3])[3],new Date().toLocaleDateString('ru-RU'));
+ const b=R(T[1]);add(C(b[0])[0],r.obs_goals);add(C(b[1])[0],r.obs_topic||$('topic').value);
+ const m={};(r.obs159||[]).forEach(o=>m[o.n]=o);const col=[0,0,0,0];let sum=0;
+ C159.forEach((c,i)=>{const o=m[i+1];if(!o||o.v==null)return;const v=Math.max(0,Math.min(3,+o.v));const cs=C(b[c[0]]);put(cs[cs.length-4+v],'✓',1);col[v]+=v;sum+=v});
+ const tot=C(b[52]);col.forEach((x,v)=>put(tot[tot.length-4+v],x,1));const j=C(b[53]);put(j[j.length-1],sum,1);
+ add(C(b[54])[0],r.obs_recs);
+ z.file('word/document.xml',new XMLSerializer().serializeToString(doc));
+ dl(await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),`bakylau-paragy-159-${($('teacher').value||'mugalim').replace(/\s+/g,'_')}.docx`)}
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
 
 /* ---------- история ---------- */
