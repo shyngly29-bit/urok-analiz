@@ -276,8 +276,7 @@ ${lines.map(l=>`[${fmt(l.t)}] ${l.s}: ${l.x}`).join('\n').slice(0,60000)}
 "obs159": [{"n": номер критерия 1-33, "v": 0|1|2|3|null, "c": "кратко, почему (факт из урока)"}] — оценка ВСЕХ 33 критериев листа наблюдения урока (приказ №159) по шкале: 0 — не наблюдается, 1 — частично, 2 — в основном, 3 — полностью. Если по аудио и КСП критерий честно оценить нельзя (дресс-код, экран, тетради и т.п.) — "v": null,
 "obs_goals": "цели обучения по учебной программе из КСП (коды и формулировки)",
 "obs_topic": "тема урока и цели урока",
-"obs_recs": "рекомендации для графы «ұсыныстар» листа наблюдения, 3-5 предложений на казахском языке",
-"scores": [{"k":"название","v":1-10}] по критериям: ${T[L].scoreNames}}
+"obs_recs": "рекомендации для графы «ұсыныстар» листа наблюдения, 3-5 предложений на казахском языке"}
 Критерии листа наблюдения №159:
 ${C159.map((c,i)=>`${i+1}. ${c[1]}`).join('\n')}`};
 
@@ -464,11 +463,11 @@ async function docxImg(z,doc,p,png,id){const W='http://schemas.openxmlformats.or
  p.appendChild(doc.importNode(new DOMParser().parseFromString(x,'application/xml').documentElement,true))}
 /* ---------- Режим Groq (Whisper) + OpenRouter ---------- */
 const QS=()=>L=='kk'?{needKeys:'Groq және OpenRouter кілттерін енгізіңіз.',needOkey:'OpenRouter кілтін енгізіңіз.',dec:'Аудио дайындалуда (16 кГц)…',part:(i,n)=>`Groq Whisper: тану ${i}/${n}…`,cached:'Тану нәтижесі сақталған — тек есеп қайта жасалады.',
- an:m=>`OpenRouter: есеп жасалуда (${m})…`,fix:'Жауап жарамсыз — модель қайта сұралуда…',wait:st=>st==429?'лимит, күтеміз':st?'сервис бос емес, күтеміз':'байланыс жоқ, қайталаймыз',
+ an:m=>`OpenRouter: есеп жасалуда (${m})…`,slow:'ұзаққа созылса — тізімнен басқа тегін модель таңдаңыз',fix:'Жауап жарамсыз — модель қайта сұралуда…',wait:st=>st==429?'лимит, күтеміз':st?'сервис бос емес, күтеміз':'байланыс жоқ, қайталаймыз',
  note:'Стенограмма Whisper арқылы жасалды: мұғалім мен оқушылардың сөзі автоматты ажыратылмады, сондықтан сөйлеу уақытының пайызы көрсетілмейді. «Мұғалім/оқушы» туралы тұжырымдар — болжам.',
  switched:'🔄 Модель ауыстырылды — тану сақталған, есеп жаңа модельмен жасалады…'}
 :{needKeys:'Введите ключи Groq и OpenRouter.',needOkey:'Введите ключ OpenRouter.',dec:'Подготовка аудио (16 кГц)…',part:(i,n)=>`Groq Whisper: распознавание ${i}/${n}…`,cached:'Распознавание сохранено — заново составляется только отчёт.',
- an:m=>`OpenRouter: составляю отчёт (${m})…`,fix:'Некорректный ответ — запрашиваю модель повторно…',wait:st=>st==429?'лимит, ждём':st?'сервис перегружен, ждём':'нет связи, повторяем',
+ an:m=>`OpenRouter: составляю отчёт (${m})…`,slow:'если долго — выберите в списке другую бесплатную модель',fix:'Некорректный ответ — запрашиваю модель повторно…',wait:st=>st==429?'лимит, ждём':st?'сервис перегружен, ждём':'нет связи, повторяем',
  note:'Стенограмма сделана Whisper: речь учителя и учеников автоматически не разделялась, поэтому проценты времени речи не показываются. Выводы о «учителе/учениках» — предположение.',
  switched:'🔄 Модель сменена — распознавание сохранено, отчёт составляется новой моделью…'};
 function saveKeys(){const k=$('keep').checked;LS.uKeep=k?'1':'0';
@@ -486,7 +485,7 @@ $('qlang').value=LS.uQLang||'';$('qlang').onchange=()=>{LS.uQLang=$('qlang').val
 $('omodel').onchange=()=>{LS.uOModel=$('omodel').value;if($('go').disabled){RUN++;if(AC)AC.abort();prog(QS().switched)}};
 function provErr(pv,st,msg,daily){return Object.assign(Error(`${pv}: ${msg||('HTTP '+st)}`),{provider:pv,status:st,daily})}
 async function retryFetch(pv,fn,tries=4){const id=RUN;let d=2;
- for(let k=1;;k++){let r=null,err=null;try{r=await fn()}catch(e){if(e.name=='AbortError')throw e;err=e}
+ for(let k=1;;k++){let r=null,err=null;try{r=await fn()}catch(e){if(e.name=='AbortError')throw e;if(e.name=='TimeoutError')throw provErr(pv,408,'timeout (3 min)');err=e}
   if(id!==RUN)throw SWX();if(r&&r.ok)return r;
   const st=r?r.status:0,j=r?await r.clone().json().catch(()=>({})):{},msg=String(j.error?.message||j.error||j.message||'');
   const ra=+(r&&r.headers.get('retry-after'))||0,daily=/per.?day|daily|\bRPD\b|\bASD\b/i.test(msg)||ra>120;
@@ -529,9 +528,10 @@ const QADD=()=>`
 - Ответь ОДНИМ JSON-объектом, без пояснений и без markdown.`;
 async function orReport(key,model,prompt){if(!isFree(model))throw Object.assign(Error('not a free model: '+model),{notfree:1});
  for(let a=1;;a++){
-  const r=await retryFetch('OpenRouter',()=>fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:AC.signal,
+  const t0=Date.now(),tick=setInterval(()=>prog(QS().an(model)+' '+Math.round((Date.now()-t0)/1000)+' с · '+QS().slow),1000);
+  let r;try{r=await retryFetch('OpenRouter',()=>fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:AbortSignal.any([AC.signal,AbortSignal.timeout(180000)]),
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'Sabaq ainasy'},
-   body:JSON.stringify({model,messages:[{role:'system',content:'You are an expert methodologist. Reply with one valid JSON object only.'},{role:'user',content:prompt}],temperature:.2,response_format:{type:'json_object'}})}));
+   body:JSON.stringify({model,messages:[{role:'system',content:'You are an expert methodologist. Reply with one valid JSON object only.'},{role:'user',content:prompt}],temperature:.2,max_tokens:8000,response_format:{type:'json_object'}})}))}finally{clearInterval(tick)}
   const j=await r.json().catch(()=>({}));
   if(j.error)throw provErr('OpenRouter',+j.error.code||r.status,j.error.message);
   try{const rep=checkRep(parseJ(j.choices?.[0]?.message?.content));rep._model=j.model||model;return rep}
@@ -563,6 +563,7 @@ function qWhy(e,kk,has){const pv=e.provider||'OpenRouter',st=e.status||0;
   :M(`${pv}: сұраныс лимиті толды. Бір минуттан кейін қайта басыңыз.`,`${pv}: превышен лимит запросов. Нажмите ещё раз через минуту.`);
  if(st==413||has('too large')||has('maximum content size'))return M('Аудио бөлігі тым үлкен.','Часть аудио слишком большая.');
  if(pv=='Groq'&&st==400&&(has('file')||has('format')||has('media')||has('decode')||has('audio')))return M('Groq бұл аудио файлды қабылдамады. mp3/m4a/wav файл жүктеңіз.','Groq не принял этот аудиофайл. Загрузите mp3/m4a/wav.');
+ if(st==408&&pv=='OpenRouter')return M('Модель 3 минут ішінде жауап бермеді. Тізімнен басқа тегін модель таңдап, қайта басыңыз — тану нәтижесі сақталған.','Модель не ответила за 3 минуты. Выберите в списке другую бесплатную модель и нажмите ещё раз — распознавание сохранено.');
  if([408,500,502,503,504].includes(st))return M(`${pv} қазір бос емес. Бірнеше минуттан кейін қайта басыңыз${pv=='OpenRouter'?' немесе басқа тегін модель таңдаңыз':''}.`,`${pv} сейчас перегружен. Нажмите ещё раз через несколько минут${pv=='OpenRouter'?' или выберите другую бесплатную модель':''}.`);
  if(st==403)return M(`${pv} сұранысты қабылдамады (рұқсат жоқ / модерация).`,`${pv} отклонил запрос (нет доступа / модерация).`);
  if(!st)return M(`${pv} серверіне қосылу мүмкін емес. Интернетті немесе мектеп Wi-Fi сүзгісін тексеріңіз.`,`Нет связи с ${pv}. Проверьте интернет или фильтр школьного Wi-Fi.`);

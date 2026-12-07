@@ -77,8 +77,13 @@ a.btn{display:inline-block;text-align:center;text-decoration:none;font-weight:60
 
 <section class="card noprint">
  <h2><span class="step">3</span><span data-t="s3"></span></h2>
- <p class="mut" data-t="keyHint"></p>
- <div class="row"><input id="key" type="password" placeholder="Gemini API key (AIza…)"><select id="model" style="flex:0 1 270px"><option value="gemini-flash-lite-latest">Flash-Lite — жылдам, бос / быстрее, свободнее</option><option value="gemini-flash-latest">Flash — негізгі / основная</option><option value="gemini-2.5-flash">2.5 Flash — қосалқы / запасная</option></select></div>
+ <div class="row"><select id="prov" style="font-weight:600"><option value="gemini">Gemini</option><option value="groq">Groq (Whisper) + OpenRouter</option></select></div>
+ <div id="pvG"><p class="mut" data-t="keyHint"></p>
+ <div class="row"><input id="key" type="password" placeholder="Gemini API key (AIza…)"><select id="model" style="flex:0 1 270px"><option value="gemini-flash-lite-latest">Flash-Lite — жылдам, бос / быстрее, свободнее</option><option value="gemini-flash-latest">Flash — негізгі / основная</option><option value="gemini-2.5-flash">2.5 Flash — қосалқы / запасная</option></select></div></div>
+ <div id="pvQ" class="hide"><p class="mut" data-t="qHint"></p>
+ <div class="row"><input id="gkey" type="password" autocomplete="off" placeholder="Groq API key (gsk_…)"><input id="okey" type="password" autocomplete="off" placeholder="OpenRouter API key (sk-or-…)"></div>
+ <div class="row"><select id="qlang"><option value="">Whisper: тіл — авто / язык — авто</option><option value="kk">Whisper: қазақша / казахский</option><option value="ru">Whisper: орысша / русский</option></select><select id="omodel"><option value="openrouter/free">openrouter/free — тек тегін / только бесплатные</option></select></div></div>
+ <label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="keep" style="width:auto"><span data-t="keep"></span></label>
  <div class="row"><button id="mkLink" type="button" style="background:#0f7c6e">🔗 Кілтпен сілтеме / Ссылка с ключом</button><span id="lkInfo" class="mut" style="font-size:13px"></span></div>
  <p class="mut" style="font-size:13px">⚡ Эконом: арзан модель, толық стенограммасыз, 15 минуттық бөліктер — сұраныс 3–5 есе аз. / Эконом: дешёвая модель, без полной стенограммы, части по 15 минут — в 3–5 раз меньше токенов.</p>
  <div class="row"><button id="go" data-t="analyze"></button></div>
@@ -110,6 +115,7 @@ kk:{title:'📋 Сабақты ҚМЖ бойынша талдау',sub:'Мұға
  needAudio:'Алдымен сабақты жазыңыз немесе аудио файл жүктеңіз.',needKey:'Аудио файлды талдау үшін Gemini кілті керек.',decoding:'Аудио дайындалуда…',part:'Аудио танылуда: бөлік',fin:'Есеп жасалуда…',err:'Қате: ',
  offline:'Кілтсіз қарапайым талдау: сөйлеушілер ажыратылмайды.',
  mLesson:'Режим: сабақты ҚМЖ бойынша талдау',mFest:'Режим: «Педагогикалық идеялар фестивалі» баяндамасы (TEDx, 7 мин)',over:'⚠ 7 минуттан асты!',
+ qHint:'Whisper (Groq) сабақ аудиосын мәтінге айналдырады, OpenRouter-дің тегін моделі ҚМЖ бойынша есеп жасайды. Екі кілт те тегін: console.groq.com/keys және openrouter.ai/keys. Whisper мұғалім мен оқушыны ажыратпайды — рөлдер тек болжам ретінде белгіленеді.',keep:'Кілттерді осы браузерде сақтау',
  scoreNames:'Мақсат қою, Сабақ құрылымы, Оқушылардың белсенділігі, Сұрақ қою, Формативті бағалау, Кері байланыс, Саралау, Уақытты басқару'},
 ru:{title:'📋 Анализ урока по КСП',sub:'Учитель загружает КСП → приложение проверяет КСП → анализ аудио урока: что говорили учитель и ученики, выполнен ли КСП, что улучшить.',
  s1:'КСП (краткосрочный план)',teacher:'ФИО учителя',subject:'Предмет, класс',topic:'Тема урока',kspHint:'Загрузите КСП (.docx) или вставьте текст.',kspPh:'Текст КСП…',check:'✔ Проверить КСП',
@@ -125,6 +131,7 @@ ru:{title:'📋 Анализ урока по КСП',sub:'Учитель заг�
  needAudio:'Сначала запишите урок или загрузите аудиофайл.',needKey:'Для анализа аудиофайла нужен ключ Gemini.',decoding:'Подготовка аудио…',part:'Распознавание аудио: часть',fin:'Составляю отчёт…',err:'Ошибка: ',
  offline:'Простой анализ без ключа: учитель и ученики не различаются.',
  mLesson:'Режим: анализ урока по КСП',mFest:'Режим: выступление «Педагогикалық идеялар фестивалі» (TEDx, 7 мин)',over:'⚠ Больше 7 минут!',
+ qHint:'Whisper (Groq) переводит аудио урока в текст, бесплатная модель OpenRouter составляет отчёт по КСП. Оба ключа бесплатные: console.groq.com/keys и openrouter.ai/keys. Whisper не различает учителя и учеников — роли отмечаются только как предположение.',keep:'Запомнить ключи в этом браузере',
  scoreNames:'Целеполагание, Структура урока, Активность учеников, Постановка вопросов, Формативное оценивание, Обратная связь, Дифференциация, Тайм-менеджмент'}
 };
 let L=LS.uL||'kk';const t=k=>T[L][k];
@@ -186,13 +193,14 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 /* ---------- 3. Анализ ---------- */
 {const h=new URLSearchParams(location.hash.slice(1));if(h.get('k')){LS.uKey=h.get('k');history.replaceState(null,'',location.pathname+location.search)}}
-$('key').value=LS.uKey||'';const setModel=v=>{const s=$('model');if(v&&![...s.options].some(o=>o.value==v))s.add(new Option(v,v));s.value=v||s.options[0].value};setModel(LS.eModel);$('model').onchange=()=>{LS.eModel=$('model').value;if($('go').disabled){RUN++;if(AC)AC.abort();prog('🔄 '+(L=='kk'?'Модель ауыстырылды — талдау жаңа модельмен жалғасады…':'Модель сменена — анализ продолжается на новой…'))}};
+$('keep').checked=LS.uKeep?LS.uKeep=='1':!!LS.uKey;$('key').value=LS.uKey||'';$('gkey').value=LS.gKey||'';$('okey').value=LS.oKey||'';const setModel=v=>{const s=$('model');if(v&&![...s.options].some(o=>o.value==v))s.add(new Option(v,v));s.value=v||s.options[0].value};setModel(LS.eModel);$('model').onchange=()=>{LS.eModel=$('model').value;if($('go').disabled){RUN++;if(AC)AC.abort();prog('🔄 '+(L=='kk'?'Модель ауыстырылды — талдау жаңа модельмен жалғасады…':'Модель сменена — анализ продолжается на новой…'))}};
 $('mkLink').onclick=async()=>{const k=$('key').value.trim();if(!k)return alert('Gemini кілтін енгізіңіз / Введите ключ Gemini');LS.uKey=k;
  const u=location.origin+location.pathname+'#k='+encodeURIComponent(k);try{await navigator.clipboard.writeText(u);$('lkInfo').textContent=' ✔ Сілтеме көшірілді — тек өз мұғалімдеріңізге жіберіңіз / Ссылка скопирована — отправляйте только своим учителям'}catch(e){prompt('Сілтеме / Ссылка:',u)}};
 const prog=m=>$('prog').textContent=m;
 let RUN=0,AC=null,cacheA=null,cacheP={};const SWX=()=>Object.assign(Error('switched'),{switched:1});
 $('go').onclick=async()=>{
- const key=$('key').value.trim();LS.uKey=key;LS.eModel=$('model').value.trim();
+ if($('prov').value=='groq')return goQ();
+ const key=$('key').value.trim();saveKeys();LS.eModel=$('model').value.trim();
  if(!audio&&!lines.length)return alert(t('needAudio'));
  if(!key){if(!lines.length)return alert(t('needKey'));return show(offline())}
  $('go').disabled=true;const id=++RUN;if(audio!==cacheA){cacheA=audio;cacheP={}}
@@ -209,14 +217,15 @@ $('go').onclick=async()=>{
  $('go').disabled=false;
 };
 const SR8=6000;let ecoT=0,ecoS=0;
-async function toPCM(blob){const ctx=new OfflineAudioContext(1,SR8,SR8);const ab=await ctx.decodeAudioData(await blob.arrayBuffer());
+async function toPCM(blob,sr=SR8){const ctx=new OfflineAudioContext(1,sr,sr);const ab=await ctx.decodeAudioData(await blob.arrayBuffer());
  if(ab.numberOfChannels==1)return ab.getChannelData(0);const a=ab.getChannelData(0),b=ab.getChannelData(1),m=new Float32Array(a.length);for(let i=0;i<a.length;i++)m[i]=(a[i]+b[i])/2;return m}
-function wav(f){const b=new ArrayBuffer(44+f.length*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+function wav(f,sr=SR8){const b=new ArrayBuffer(44+f.length*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+f.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,SR8,true);v.setUint32(28,SR8*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,f.length*2,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,f.length*2,true);
  for(let i=0;i<f.length;i++){const x=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return b}
 const toB64=ab=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(new Blob([ab]))});
 function why(e){const m=String(e&&e.message||e||''),kk=L=='kk',has=s=>m.toLowerCase().includes(s.toLowerCase());
+ if(e&&(e.provider||e.badjson||e.notfree))return qWhy(e,kk,has)+' ['+m.slice(0,160)+']';
  const F=location.protocol=='file:'?(kk?' Файл компьютерден ашылған — сайтты сілтеме арқылы ашыңыз: shyngly29-bit.github.io/urok-analiz':' Файл открыт с компьютера — откройте сайт по ссылке: shyngly29-bit.github.io/urok-analiz'):'';
  const R=[
   [()=>e.zero,'Бұл модельде тегін лимит жоқ. Кілт жанындағы тізімнен басқа модель (мысалы, Flash-Lite) таңдаңыз немесе басқа кілт алыңыз.','У этой модели нет бесплатного лимита. Выберите в списке рядом с ключом другую модель (например, Flash-Lite) или возьмите другой ключ.'],
@@ -277,8 +286,7 @@ ${lines.map(l=>`[${fmt(l.t)}] ${l.s}: ${l.x}`).join('\n').slice(0,60000)}
 "obs159": [{"n": номер критерия 1-33, "v": 0|1|2|3|null, "c": "кратко, почему (факт из урока)"}] — оценка ВСЕХ 33 критериев листа наблюдения урока (приказ №159) по шкале: 0 — не наблюдается, 1 — частично, 2 — в основном, 3 — полностью. Если по аудио и КСП критерий честно оценить нельзя (дресс-код, экран, тетради и т.п.) — "v": null,
 "obs_goals": "цели обучения по учебной программе из КСП (коды и формулировки)",
 "obs_topic": "тема урока и цели урока",
-"obs_recs": "рекомендации для графы «ұсыныстар» листа наблюдения, 3-5 предложений на казахском языке",
-"scores": [{"k":"название","v":1-10}] по критериям: ${T[L].scoreNames}}
+"obs_recs": "рекомендации для графы «ұсыныстар» листа наблюдения, 3-5 предложений на казахском языке"}
 Критерии листа наблюдения №159:
 ${C159.map((c,i)=>`${i+1}. ${c[1]}`).join('\n')}`};
 
@@ -327,8 +335,8 @@ function render(r){
  const stat=(b,s)=>b==null?'':`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`;
  $('rep').innerHTML=`<h2>${t('rep')}</h2>
  <p>${L=='kk'?'Мұғалім':'Учитель'}: <b>${esc($('teacher').value||'—')}</b><br>${esc($('subject').value)} · ${esc($('topic').value)}<br>${t('date')}: ${new Date().toLocaleDateString()} · ${fmt(r._dur||0)}</p>
- <div class="stats">${stat(r.ksp_match+'%',t('kspMatch'))}${stat(r.teacher_talk!=null?r.teacher_talk+'%':null,t('tT'))}${stat(r.student_talk!=null?r.student_talk+'%':null,t('tS'))}${stat(q.total,t('q'))}${stat(q.high_order,t('qh'))}${sc.length?stat(avg,t('avg')):''}</div>
- <h3>${t('hSum')}</h3><p>${esc(r.summary)}</p>
+ <div class="stats">${stat(r.ksp_match!=null?r.ksp_match+'%':null,t('kspMatch'))}${stat(r.teacher_talk!=null?r.teacher_talk+'%':null,t('tT'))}${stat(r.student_talk!=null?r.student_talk+'%':null,t('tS'))}${stat(q.total,t('q'))}${stat(q.high_order,t('qh'))}${sc.length?stat(avg,t('avg')):''}</div>
+ ${r._note?`<p class="mut">⚠ ${esc(r._note)}</p>`:''}<h3>${t('hSum')}</h3><p>${esc(r.summary)}</p>
  ${sc.length?`<h3>${t('hScores')}</h3>`+sc.map(x=>`<div class="sc"><div>${esc(x.k)}<div class="bar"><i style="width:${x.v*10}%;background:${x.v>=7?'var(--ok)':x.v>=5?'var(--mid)':'var(--bad)'}"></i></div></div><b>${esc(x.v)}</b></div>`).join(''):''}
  <h3>${t('hStages')}</h3>${(r.stages||[]).map(s=>`<div class="it"><span class="dot ${stc(s.status)}"></span><div><b>${esc(s.stage)}</b> ${esc(s.planned)}${s.fact?`<div>→ ${esc(s.fact)}</div>`:''}<div class="mut">${t(s.status)||''} ${s.time?'· '+esc(s.time):''}</div></div></div>`).join('')}
  ${r.objectives?`<h3>${t('hObj')}</h3>`+r.objectives.map(o=>`<div class="it"><span class="dot ${stc(o.achieved)}"></span><div>${esc(o.objective)}<div class="mut">${esc(o.evidence)}</div></div></div>`).join(''):''}
@@ -463,6 +471,114 @@ async function docxImg(z,doc,p,png,id){const W='http://schemas.openxmlformats.or
  let ct=await z.file('[Content_Types].xml').async('string');if(!/Extension="png"/i.test(ct)){ct=ct.replace('<Default ','<Default Extension="png" ContentType="image/png"/><Default ');z.file('[Content_Types].xml',ct)}
  const cx=1463040,cy=548640,x=`<w:r xmlns:w="${W}"><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${900+id}" name="sig${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${900+id}" name="sig${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdSig${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
  p.appendChild(doc.importNode(new DOMParser().parseFromString(x,'application/xml').documentElement,true))}
+/* ---------- Режим Groq (Whisper) + OpenRouter ---------- */
+const QS=()=>L=='kk'?{needKeys:'Groq және OpenRouter кілттерін енгізіңіз.',needOkey:'OpenRouter кілтін енгізіңіз.',dec:'Аудио дайындалуда (16 кГц)…',part:(i,n)=>`Groq Whisper: тану ${i}/${n}…`,cached:'Тану нәтижесі сақталған — тек есеп қайта жасалады.',
+ an:m=>`OpenRouter: есеп жасалуда (${m})…`,slow:'ұзаққа созылса — тізімнен басқа тегін модель таңдаңыз',fix:'Жауап жарамсыз — модель қайта сұралуда…',wait:st=>st==429?'лимит, күтеміз':st?'сервис бос емес, күтеміз':'байланыс жоқ, қайталаймыз',
+ note:'Стенограмма Whisper арқылы жасалды: мұғалім мен оқушылардың сөзі автоматты ажыратылмады, сондықтан сөйлеу уақытының пайызы көрсетілмейді. «Мұғалім/оқушы» туралы тұжырымдар — болжам.',
+ switched:'🔄 Модель ауыстырылды — тану сақталған, есеп жаңа модельмен жасалады…'}
+:{needKeys:'Введите ключи Groq и OpenRouter.',needOkey:'Введите ключ OpenRouter.',dec:'Подготовка аудио (16 кГц)…',part:(i,n)=>`Groq Whisper: распознавание ${i}/${n}…`,cached:'Распознавание сохранено — заново составляется только отчёт.',
+ an:m=>`OpenRouter: составляю отчёт (${m})…`,slow:'если долго — выберите в списке другую бесплатную модель',fix:'Некорректный ответ — запрашиваю модель повторно…',wait:st=>st==429?'лимит, ждём':st?'сервис перегружен, ждём':'нет связи, повторяем',
+ note:'Стенограмма сделана Whisper: речь учителя и учеников автоматически не разделялась, поэтому проценты времени речи не показываются. Выводы о «учителе/учениках» — предположение.',
+ switched:'🔄 Модель сменена — распознавание сохранено, отчёт составляется новой моделью…'};
+function saveKeys(){const k=$('keep').checked;LS.uKeep=k?'1':'0';
+ [['uKey','key'],['gKey','gkey'],['oKey','okey']].forEach(([n,id])=>{const v=$(id).value.trim();if(k&&v)LS[n]=v;else{try{delete LS[n]}catch(_){}}})}
+$('keep').onchange=saveKeys;
+const isFree=m=>m=='openrouter/free'||/:free$/.test(m);
+async function loadFree(){if(loadFree.done)return;loadFree.done=1;
+ try{const j=await (await fetch('https://openrouter.ai/api/v1/models')).json();const sel=$('omodel');
+  (j.data||[]).filter(x=>/:free$/.test(x.id)&&x.pricing?.prompt=='0'&&x.pricing?.completion=='0'&&(x.architecture?.output_modalities||['text']).includes('text')&&(x.context_length||0)>=32000)
+   .sort((a,b)=>b.context_length-a.context_length).forEach(x=>sel.add(new Option(`${x.id} · ${Math.round(x.context_length/1000)}k`,x.id)))}catch(_){}
+ const v=LS.uOModel;if(v&&isFree(v)){if(![...$('omodel').options].some(o=>o.value==v))$('omodel').add(new Option(v,v));$('omodel').value=v}}
+function provUI(){const q=$('prov').value=='groq';LS.uProv=$('prov').value;$('pvG').classList.toggle('hide',q);$('pvQ').classList.toggle('hide',!q);if(q)loadFree()}
+$('prov').value=LS.uProv=='groq'?'groq':'gemini';$('prov').onchange=provUI;provUI();
+$('qlang').value=LS.uQLang||'';$('qlang').onchange=()=>{LS.uQLang=$('qlang').value;qA=null};
+$('omodel').onchange=()=>{LS.uOModel=$('omodel').value;if($('go').disabled){RUN++;if(AC)AC.abort();prog(QS().switched)}};
+function provErr(pv,st,msg,daily){return Object.assign(Error(`${pv}: ${msg||('HTTP '+st)}`),{provider:pv,status:st,daily})}
+async function retryFetch(pv,fn,tries=4){const id=RUN;let d=2;
+ for(let k=1;;k++){let r=null,err=null;try{r=await fn()}catch(e){if(e.name=='AbortError')throw e;if(e.name=='TimeoutError')throw provErr(pv,408,'timeout (3 min)');err=e}
+  if(id!==RUN)throw SWX();if(r&&r.ok)return r;
+  const st=r?r.status:0,j=r?await r.clone().json().catch(()=>({})):{},msg=String(j.error?.message||j.error||j.message||'');
+  const ra=+(r&&r.headers.get('retry-after'))||0,daily=/per.?day|daily|\bRPD\b|\bASD\b/i.test(msg)||ra>120;
+  const temp=!r||[408,429,500,502,503,504].includes(st);
+  if(!temp||daily||k>=tries){if(!r)throw Object.assign(err||Error('Failed to fetch'),{provider:pv});throw provErr(pv,st,msg,daily)}
+  const w=Math.min(60,Math.max(ra,d));d*=2;
+  for(let s=Math.ceil(w);s>0;s--){if(id!==RUN)throw SWX();prog(`⏳ ${pv}: ${QS().wait(st)} — ${s} с (${k}/${tries-1})`);await sleep(1000)}}}
+const QCH=300,QOV=5,QSR=16000;let qA=null,qP={},qLines=null;
+async function groqT(key,blob,i,off){
+ const fd=()=>{const f=new FormData();f.append('file',blob,`part${i+1}.wav`);f.append('model','whisper-large-v3');f.append('response_format','verbose_json');f.append('temperature','0');
+  f.append('prompt','Сабақ. Мұғалім мен оқушылар. Урок: учитель и ученики.');if($('qlang').value)f.append('language',$('qlang').value);return f};
+ const r=await retryFetch('Groq',()=>fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',signal:AC.signal,headers:{Authorization:'Bearer '+key},body:fd()}));
+ const j=await r.json().catch(()=>null);
+ if(!j||(!Array.isArray(j.segments)&&typeof j.text!='string'))throw Object.assign(Error('Groq: invalid response'),{provider:'Groq',badjson:1});
+ const segs=Array.isArray(j.segments)?j.segments:[{start:0,end:QCH,text:j.text}];
+ return segs.filter(g=>String(g.text||'').trim()&&!(g.no_speech_prob>.6&&g.avg_logprob<-1)&&!(g.compression_ratio>2.4)).map(g=>({s:off+(+g.start||0),e:off+(+g.end||0),x:String(g.text).trim()}))}
+const normT=x=>x.toLowerCase().replace(/[^a-zа-яёәіңғүұқөһ0-9]/gi,'');
+function mergeQ(n){const out=[];
+ for(let i=0;i<n;i++){const st=i*(QCH-QOV),B=i?st+QOV/2:-1,NB=i<n-1?(i+1)*(QCH-QOV)+QOV/2:1e9;(qP[i]||[]).forEach(g=>{if(g.s>=B&&g.s<NB)out.push(g)})}
+ const res=[];out.forEach(g=>{const p=res[res.length-1],a=normT(g.x);if(p&&Math.abs(g.s-p.s)<QOV+3){const b=normT(p.x);if(!a||a==b||b.endsWith(a))return;if(a.startsWith(b)){res[res.length-1]=g;return}}res.push(g)});
+ return res.map(g=>({t:g.s,s:'?',x:g.x}))}
+function parseJ(txt){const s=String(txt||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,''),a=s.indexOf('{'),b=s.lastIndexOf('}');
+ if(a<0||b<=a)throw Object.assign(Error('empty or non-JSON answer'),{badjson:1});
+ try{return JSON.parse(s.slice(a,b+1))}catch(e){throw Object.assign(Error('invalid JSON: '+e.message),{badjson:1})}}
+function checkRep(r){if(!r||typeof r!='object'||Array.isArray(r)||typeof r.summary!='string'||!r.summary.trim())throw Object.assign(Error('JSON without "summary"'),{badjson:1});
+ const num=(v,lo,hi)=>{v=parseFloat(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):null};
+ ['stages','objectives','strengths','growth','student_tips','ksp_notes','scores','obs159'].forEach(k=>{if(r[k]!=null&&!Array.isArray(r[k]))delete r[k]});
+ ['strengths','student_tips','ksp_notes'].forEach(k=>{if(r[k])r[k]=r[k].filter(x=>x!=null).map(String)});
+ r.ksp_match=r.ksp_match==null?null:num(r.ksp_match,0,100);
+ if(r.scores)r.scores=r.scores.filter(x=>x&&x.k).map(x=>({k:String(x.k),v:num(x.v,0,10)??0}));
+ if(r.stages)r.stages=r.stages.filter(x=>x&&typeof x=='object');if(r.growth)r.growth=r.growth.filter(x=>x&&typeof x=='object');if(r.objectives)r.objectives=r.objectives.filter(x=>x&&typeof x=='object');
+ if(r.obs159)r.obs159=r.obs159.map(o=>({n:num(o?.n,1,33),v:o?.v==null||o.v===''?null:num(o.v,0,3),c:String(o?.c??'')})).filter(o=>o.n);
+ if(r.questions&&typeof r.questions!='object')delete r.questions;if(r.students&&typeof r.students!='object')delete r.students;
+ r.teacher_talk=null;r.student_talk=null;return r}
+const QADD=()=>`
+
+ВАЖНО (режим Whisper): стенограмма получена без разделения говорящих — все реплики помечены "?". Роли «учитель»/«ученик» НЕ установлены.
+- "teacher_talk" и "student_talk" верни null — не выдумывай проценты времени речи.
+- Если вывод опирается на роль говорящего, пиши «вероятно, учитель» / «вероятно, ученик».
+- Ответь ОДНИМ JSON-объектом, без пояснений и без markdown.`;
+async function orReport(key,model,prompt){if(!isFree(model))throw Object.assign(Error('not a free model: '+model),{notfree:1});
+ for(let a=1;;a++){
+  const t0=Date.now(),tick=setInterval(()=>prog(QS().an(model)+' '+Math.round((Date.now()-t0)/1000)+' с · '+QS().slow),1000);
+  let r;try{r=await retryFetch('OpenRouter',()=>fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:AbortSignal.any([AC.signal,AbortSignal.timeout(180000)]),
+   headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'Sabaq ainasy'},
+   body:JSON.stringify({model,messages:[{role:'system',content:'You are an expert methodologist. Reply with one valid JSON object only.'},{role:'user',content:prompt}],temperature:.2,max_tokens:8000,response_format:{type:'json_object'}})}))}finally{clearInterval(tick)}
+  const j=await r.json().catch(()=>({}));
+  if(j.error)throw provErr('OpenRouter',+j.error.code||r.status,j.error.message);
+  try{const rep=checkRep(parseJ(j.choices?.[0]?.message?.content));rep._model=j.model||model;return rep}
+  catch(e){if(!e.badjson||a>=2)throw Object.assign(e,{provider:'OpenRouter'});prog(QS().fix)}}}
+async function goQ(){const s=QS(),gk=$('gkey').value.trim(),ok=$('okey').value.trim();saveKeys();
+ if(!audio&&!lines.length)return alert(t('needAudio'));
+ if(!ok||(audio&&!gk))return alert(audio?s.needKeys:s.needOkey);
+ $('go').disabled=true;const id=++RUN;AC=new AbortController();ecoT=0;ecoS=0;
+ try{
+  if(audio){if(audio!==qA){qA=audio;qP={};qLines=null}
+   if(!qLines){prog(s.dec);const pcm=await toPCM(audio,QSR);durS=pcm.length/QSR;const dur=durS,n=Math.max(1,Math.ceil((dur-QOV)/(QCH-QOV)));
+    for(let i=0;i<n;i++){if(qP[i])continue;prog(s.part(i+1,n));const st=i*(QCH-QOV);
+     qP[i]=await groqT(gk,new Blob([wav(pcm.subarray(st*QSR,Math.min(pcm.length,(st+QCH)*QSR)),QSR)],{type:'audio/wav'}),i,st)}
+    qLines=mergeQ(n)}else prog(s.cached);
+   lines=qLines.slice()}
+  const model=$('omodel').value;prog(s.an(model));
+  const r=await orReport(ok,model,($('mode').value=='fest'?FEST():ANP())+QADD());
+  r._note=s.note;r._dur=durS;r._lines=lines;show(r);prog('');
+ }catch(e){if(id!==RUN||e.switched||e.name=='AbortError'){$('go').disabled=false;if(id!==RUN)return $('go').click();return}prog(t('err')+why(e))}
+ $('go').disabled=false}
+function qWhy(e,kk,has){const pv=e.provider||'OpenRouter',st=e.status||0;
+ const M=(a,b)=>kk?a:b;
+ if(e.notfree)return M('Тек тегін OpenRouter моделін таңдаңыз (:free немесе openrouter/free).','Выберите только бесплатную модель OpenRouter (:free или openrouter/free).');
+ if(e.badjson)return pv=='Groq'?M('Groq жауабы бос немесе жарамсыз. Қайта басыңыз.','Ответ Groq пустой или некорректный. Нажмите ещё раз.')
+  :M('Модель жарамсыз жауап қайтарды (JSON). Тізімнен басқа тегін модель таңдап, қайта басыңыз — тану нәтижесі сақталған.','Модель вернула некорректный ответ (JSON). Выберите в списке другую бесплатную модель и нажмите ещё раз — распознавание сохранено.');
+ if(st==401||has('invalid api key')||has('invalid_api_key')||has('no auth credentials')||has('user not found'))return M(`${pv} кілті қате немесе толық көшірілмеген. Кілтті қайта көшіріңіз.`,`Ключ ${pv} неверный или скопирован не полностью. Скопируйте его заново.`);
+ if(st==402)return M('OpenRouter балансы теріс — тегін модельдер де бұғатталады. openrouter.ai-да балансты тексеріңіз.','Баланс OpenRouter отрицательный — блокируются даже бесплатные модели. Проверьте баланс на openrouter.ai.');
+ if(st==429)return e.daily?M(`${pv}: күндік тегін лимит бітті — күту көмектеспейді. Ертең қайталаңыз.`,`${pv}: дневной бесплатный лимит исчерпан — ожидание не поможет. Повторите завтра.`)
+  :M(`${pv}: сұраныс лимиті толды. Бір минуттан кейін қайта басыңыз.`,`${pv}: превышен лимит запросов. Нажмите ещё раз через минуту.`);
+ if(st==413||has('too large')||has('maximum content size'))return M('Аудио бөлігі тым үлкен.','Часть аудио слишком большая.');
+ if(pv=='Groq'&&st==400&&(has('file')||has('format')||has('media')||has('decode')||has('audio')))return M('Groq бұл аудио файлды қабылдамады. mp3/m4a/wav файл жүктеңіз.','Groq не принял этот аудиофайл. Загрузите mp3/m4a/wav.');
+ if(st==408&&pv=='OpenRouter')return M('Модель 3 минут ішінде жауап бермеді. Тізімнен басқа тегін модель таңдап, қайта басыңыз — тану нәтижесі сақталған.','Модель не ответила за 3 минуты. Выберите в списке другую бесплатную модель и нажмите ещё раз — распознавание сохранено.');
+ if([408,500,502,503,504].includes(st))return M(`${pv} қазір бос емес. Бірнеше минуттан кейін қайта басыңыз${pv=='OpenRouter'?' немесе басқа тегін модель таңдаңыз':''}.`,`${pv} сейчас перегружен. Нажмите ещё раз через несколько минут${pv=='OpenRouter'?' или выберите другую бесплатную модель':''}.`);
+ if(st==403)return M(`${pv} сұранысты қабылдамады (рұқсат жоқ / модерация).`,`${pv} отклонил запрос (нет доступа / модерация).`);
+ if(!st)return M(`${pv} серверіне қосылу мүмкін емес. Интернетті немесе мектеп Wi-Fi сүзгісін тексеріңіз.`,`Нет связи с ${pv}. Проверьте интернет или фильтр школьного Wi-Fi.`);
+ return M(`${pv} қатесі.`,`Ошибка ${pv}.`)}
+
 window.onLang=()=>{if(SV)SV()};
 signView();
 
