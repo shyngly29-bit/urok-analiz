@@ -79,7 +79,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none;font-weight:60
  <h2><span class="step">3</span><span data-t="s3"></span></h2>
  <div class="row"><select id="prov" style="font-weight:600"><option value="gemini">Gemini</option><option value="groq">Groq (Whisper) + OpenRouter</option></select></div>
  <div id="pvG"><p class="mut" data-t="keyHint"></p>
- <div class="row"><input id="key" type="password" placeholder="Gemini API key (AIza…)"><select id="model" style="flex:0 1 270px"><option value="gemini-flash-lite-latest">Flash-Lite — жылдам, бос / быстрее, свободнее</option><option value="gemini-flash-latest">Flash — негізгі / основная</option><option value="gemini-2.5-flash">2.5 Flash — қосалқы / запасная</option></select></div></div>
+ <div class="row"><input id="key" type="password" placeholder="Gemini API key (AIza…)"><select id="model" style="flex:0 1 270px"><option value="gemini-flash-lite-latest">Flash-Lite — жылдам, бос / быстрее, свободнее</option><option value="gemini-flash-latest">Flash — негізгі / основная</option><option value="gemini-3.5-flash-lite">3.5 Flash-Lite — қосалқы / запасная</option></select></div></div>
  <div id="pvQ" class="hide"><p class="mut" data-t="qHint"></p>
  <div class="row"><input id="gkey" type="password" autocomplete="off" placeholder="Groq API key (gsk_…)"><input id="okey" type="password" autocomplete="off" placeholder="OpenRouter API key (sk-or-…)"></div>
  <div class="row"><select id="qlang"><option value="">Whisper: тіл — авто / язык — авто</option><option value="kk">Whisper: қазақша / казахский</option><option value="ru">Whisper: орысша / русский</option></select><select id="omodel"><option value="openrouter/free">openrouter/free — тек тегін / только бесплатные</option></select></div></div>
@@ -193,7 +193,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 /* ---------- 3. Анализ ---------- */
 {const h=new URLSearchParams(location.hash.slice(1));if(h.get('k')){LS.uKey=h.get('k');history.replaceState(null,'',location.pathname+location.search)}}
-$('keep').checked=LS.uKeep?LS.uKeep=='1':!!LS.uKey;$('key').value=LS.uKey||'';$('gkey').value=LS.gKey||'';$('okey').value=LS.oKey||'';const setModel=v=>{const s=$('model');if(v&&![...s.options].some(o=>o.value==v))s.add(new Option(v,v));s.value=v||s.options[0].value};setModel(LS.eModel);$('model').onchange=()=>{LS.eModel=$('model').value;if($('go').disabled){RUN++;if(AC)AC.abort();prog('🔄 '+(L=='kk'?'Модель ауыстырылды — талдау жаңа модельмен жалғасады…':'Модель сменена — анализ продолжается на новой…'))}};
+$('keep').checked=LS.uKeep?LS.uKeep=='1':!!LS.uKey;$('key').value=LS.uKey||'';$('gkey').value=LS.gKey||'';$('okey').value=LS.oKey||'';const setModel=v=>{const s=$('model');if(v&&![...s.options].some(o=>o.value==v))s.add(new Option(v,v));s.value=v||s.options[0].value};if(/gemini-(1|2)\./.test(LS.eModel||''))delete LS.eModel;setModel(LS.eModel);$('model').onchange=()=>{LS.eModel=$('model').value;if($('go').disabled){RUN++;if(AC)AC.abort();prog('🔄 '+(L=='kk'?'Модель ауыстырылды — талдау жаңа модельмен жалғасады…':'Модель сменена — анализ продолжается на новой…'))}};
 $('mkLink').onclick=async()=>{const k=$('key').value.trim();if(!k)return alert('Gemini кілтін енгізіңіз / Введите ключ Gemini');LS.uKey=k;
  const u=location.origin+location.pathname+'#k='+encodeURIComponent(k);try{await navigator.clipboard.writeText(u);$('lkInfo').textContent=' ✔ Сілтеме көшірілді — тек өз мұғалімдеріңізге жіберіңіз / Ссылка скопирована — отправляйте только своим учителям'}catch(e){prompt('Сілтеме / Ссылка:',u)}};
 const prog=m=>$('prog').textContent=m;
@@ -253,7 +253,9 @@ async function gem(parts,tries=4){const id=RUN;AC=new AbortController();
   if(tries>1){const rd=det.find(d=>d.retryDelay)?.retryDelay;const w=rd?Math.min(90,Math.max(5,Math.ceil(parseFloat(rd))+1)):30;
    for(let s=w;s>0;s--){if(id!==RUN)throw SWX();prog(`⏳ ${r.status==429?(L=='kk'?'Кілттің минуттық лимиті толды, күтеміз':'Минутный лимит ключа исчерпан, ждём'):(L=='kk'?'Gemini қазір бос емес, күтеміз':'Gemini перегружен, ждём')} — ${s} с (${5-tries}/3)`);await sleep(1000)}
    if(id!==RUN)throw SWX();return gem(parts,tries-1)}}
- if(!r.ok){const er=Error(j.error?.message||('HTTP '+r.status));er.status=r.status;throw er}
+ if(!r.ok){const msg=j.error?.message||'',sug=(msg.match(/use models\/([\w.-]+)/i)||[])[1];
+  if(sug&&sug!=$('model').value.trim()&&/no longer available|deprecated|not found|not supported/i.test(msg)&&tries>1){setModel(sug);LS.eModel=sug;prog('🔄 '+(L=='kk'?'Модель ескірген — '+sug+' моделіне ауыстырдық…':'Модель устарела — переключились на '+sug+'…'));return gem(parts,tries-1)}
+  const er=Error(msg||('HTTP '+r.status));er.status=r.status;throw er}
  return JSON.parse((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^```json|```$/g,''))}
 const TRP=off=>`Это фрагмент аудиозаписи школьного урока в Казахстане (с ${fmt(off)} урока), речь на казахском и/или русском. НЕ делай полную стенограмму. Верни КОРОТКИЙ JSON:
 {"tt": сколько секунд говорил учитель, "st": сколько секунд говорили ученики,
