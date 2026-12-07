@@ -78,7 +78,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none;font-weight:60
 <section class="card noprint">
  <h2><span class="step">3</span><span data-t="s3"></span></h2>
  <p class="mut" data-t="keyHint"></p>
- <div class="row"><input id="key" type="password" placeholder="Gemini API key (AIza…)"><input id="model" value="gemini-flash-latest" style="flex:0 1 200px"></div>
+ <div class="row"><input id="key" type="password" placeholder="Gemini API key (AIza…)"><select id="model" style="flex:0 1 270px"><option value="gemini-flash-latest">Flash — негізгі / основная</option><option value="gemini-flash-lite-latest">Flash-Lite — жылдам, бос / быстрее, свободнее</option><option value="gemini-2.5-flash">2.5 Flash — қосалқы / запасная</option></select></div>
  <div class="row"><button id="go" data-t="analyze"></button></div>
  <p id="prog"></p>
 </section>
@@ -183,7 +183,7 @@ const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- 3. Анализ ---------- */
-$('key').value=LS.uKey||'';$('model').value=LS.uModel||'gemini-flash-latest';
+$('key').value=LS.uKey||'';const setModel=v=>{const s=$('model');if(v&&![...s.options].some(o=>o.value==v))s.add(new Option(v,v));s.value=v||s.options[0].value};setModel(LS.uModel);$('model').onchange=()=>LS.uModel=$('model').value;
 const prog=m=>$('prog').textContent=m;
 $('go').onclick=async()=>{
  const key=$('key').value.trim();LS.uKey=key;LS.uModel=$('model').value.trim();
@@ -211,7 +211,7 @@ const toB64=ab=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.res
 function why(e){const m=String(e&&e.message||e||''),kk=L=='kk',has=s=>m.toLowerCase().includes(s.toLowerCase());
  const F=location.protocol=='file:'?(kk?' Файл компьютерден ашылған — сайтты сілтеме арқылы ашыңыз: shyngly29-bit.github.io/urok-analiz':' Файл открыт с компьютера — откройте сайт по ссылке: shyngly29-bit.github.io/urok-analiz'):'';
  const R=[
-  [()=>e.zero,'Бұл модельде тегін лимит жоқ. Кілт жанындағы өріске gemini-flash-lite-latest деп жазып көріңіз немесе басқа кілт алыңыз.','У этой модели нет бесплатного лимита. В поле рядом с ключом впишите gemini-flash-lite-latest или возьмите другой ключ.'],
+  [()=>e.zero,'Бұл модельде тегін лимит жоқ. Кілт жанындағы тізімнен басқа модель (мысалы, Flash-Lite) таңдаңыз немесе басқа кілт алыңыз.','У этой модели нет бесплатного лимита. Выберите в списке рядом с ключом другую модель (например, Flash-Lite) или возьмите другой ключ.'],
   [()=>e.daily,'Кілттің бүгінгі тегін лимиті бітті — күту көмектеспейді. Ертең қайталаңыз немесе басқа Google аккаунттан жаңа кілт алыңыз.','Дневной бесплатный лимит ключа исчерпан — ожидание не поможет. Повторите завтра или создайте новый ключ с другого Google-аккаунта.'],
   [()=>has('failed to fetch')||has('networkerror')||has('load failed'),'Gemini серверіне қосылу мүмкін емес. Мектеп Wi-Fi сүзгісі немесе антивирус бөгеуі мүмкін — телефоннан интернет таратып көріңіз.','Нет связи с сервером Gemini. Возможно, блокирует школьный Wi-Fi (фильтр) или антивирус — попробуйте раздать интернет с телефона.'],
   [()=>has('referer')||has('referrer'),'Кілтке Google Cloud-та шектеу қойылған (referrer). Жаңа кілт жасаңыз: aistudio.google.com → Get API key.','У ключа стоит ограничение в Google Cloud (referrer). Создайте новый ключ: aistudio.google.com → Get API key.'],
@@ -219,8 +219,8 @@ function why(e){const m=String(e&&e.message||e||''),kk=L=='kk',has=s=>m.toLowerC
   [()=>has('location is not supported'),'Gemini бұл елден/VPN-нен жұмыс істемейді. VPN-ді өшіріңіз.','Gemini не работает из этой страны / через этот VPN. Выключите VPN.'],
   [()=>e.status==429||has('quota')||has('exhausted')||has('rate limit'),'Кілттің тегін лимиті бітті (бір кілтпен бірнеше компьютер жұмыс істеуі мүмкін). 1–2 минуттан кейін қайталаңыз немесе әр компьютерге жеке кілт жасаңыз.','Закончился бесплатный лимит ключа (возможно, одним ключом пользуются несколько компьютеров). Повторите через 1–2 минуты или сделайте отдельный ключ для каждого компьютера.'],
   [()=>has('has not been used')||has('is disabled')||has('permission')||e.status==403,'Кілттің жобасында Gemini API қосылмаған немесе рұқсат жоқ. aistudio.google.com-да жаңа кілт жасаңыз.','В проекте ключа не включён Gemini API или нет доступа. Создайте новый ключ на aistudio.google.com.'],
-  [()=>(has('not found')&&has('model'))||e.status==404,'Модель табылмады. Кілт жанындағы өріске gemini-flash-latest деп жазыңыз.','Модель не найдена. В поле рядом с ключом впишите gemini-flash-latest.'],
-  [()=>e.status==503||e.status==500||has('overloaded')||has('unavailable'),'Gemini қазір бос емес. Бірнеше минуттан кейін қайта басыңыз.','Gemini сейчас перегружен. Нажмите ещё раз через несколько минут.'],
+  [()=>(has('not found')&&has('model'))||e.status==404,'Модель табылмады. Кілт жанындағы тізімнен басқа модель таңдаңыз.','Модель не найдена. Выберите другую модель в списке рядом с ключом.'],
+  [()=>e.status==503||e.status==500||has('overloaded')||has('unavailable'),'Gemini қазір бос емес. Кілт жанындағы тізімнен басқа модель (Flash-Lite) таңдап, қайта басыңыз немесе бірнеше минут күтіңіз.','Gemini сейчас перегружен. Выберите в списке рядом с ключом другую модель (Flash-Lite) и нажмите ещё раз или подождите несколько минут.'],
   [()=>has('decode')||has('encoding')||e.name=='EncodingError','Аудио файл ашылмады. Жаңа Google Chrome-да ашыңыз немесе mp3/m4a/wav файл жүктеңіз.','Не удалось прочитать аудио. Откройте в свежем Google Chrome или загрузите файл mp3/m4a/wav.'],
   [()=>e.name=='SyntaxError'||has('json'),'Gemini жауабы толық келмеді. «Сабақты талдау» батырмасын қайта басыңыз.','Ответ Gemini пришёл не полностью. Нажмите «Анализировать урок» ещё раз.'],
   [()=>has('jszip')||has('159')||has('zip'),'Word шаблоны жүктелмеді.','Не загрузился шаблон Word.']];
