@@ -33,6 +33,10 @@ button.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}button.r
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
 #prog{font-weight:600;color:var(--acc)}
 details summary{cursor:pointer;color:var(--acc);font-weight:600}
+.sigpad{display:block;width:100%;max-width:520px;aspect-ratio:400/150;border:2px dashed #9fb0c8;border-radius:12px;background:#fff;touch-action:none;margin-top:6px}
+.sigimg{width:220px;height:auto;border-bottom:1px solid #9fb0c8}.sigs{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px}
+.okbar{background:#e4f6ec;color:#1a9b5b;font-weight:700;padding:10px 12px;border-radius:10px}
+a.btn{display:inline-block;text-align:center;text-decoration:none;font-weight:600;border-radius:10px;padding:11px 16px;color:#fff}a.wa{background:#25a244}a.tg{background:#229ed9}
 @media print{body{background:#fff}.noprint{display:none!important}.card{box-shadow:none;border:1px solid #ccc}}
 </style>
 </head>
@@ -126,7 +130,7 @@ function setL(l){L=l;LS.uL=l;document.documentElement.lang=l;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
  $('Lkk').classList.toggle('on',l=='kk');$('Lru').classList.toggle('on',l=='ru');$('lang').value=l=='kk'?'kk-KZ':'ru-RU';
- if(!$('kspRes').classList.contains('hide'))checkKSP();if(last)render(last);hist();}
+ if(!$('kspRes').classList.contains('hide'))checkKSP();if(last)render(last);hist();window.onLang&&onLang();}
 $('Lkk').onclick=()=>setL('kk');$('Lru').onclick=()=>setL('ru');
 
 /* ---------- 1. КСП ---------- */
@@ -207,6 +211,8 @@ const toB64=ab=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.res
 function why(e){const m=String(e&&e.message||e||''),kk=L=='kk',has=s=>m.toLowerCase().includes(s.toLowerCase());
  const F=location.protocol=='file:'?(kk?' Файл компьютерден ашылған — сайтты сілтеме арқылы ашыңыз: shyngly29-bit.github.io/urok-analiz':' Файл открыт с компьютера — откройте сайт по ссылке: shyngly29-bit.github.io/urok-analiz'):'';
  const R=[
+  [()=>e.zero,'Бұл модельде тегін лимит жоқ. Кілт жанындағы өріске gemini-flash-lite-latest деп жазып көріңіз немесе басқа кілт алыңыз.','У этой модели нет бесплатного лимита. В поле рядом с ключом впишите gemini-flash-lite-latest или возьмите другой ключ.'],
+  [()=>e.daily,'Кілттің бүгінгі тегін лимиті бітті — күту көмектеспейді. Ертең қайталаңыз немесе басқа Google аккаунттан жаңа кілт алыңыз.','Дневной бесплатный лимит ключа исчерпан — ожидание не поможет. Повторите завтра или создайте новый ключ с другого Google-аккаунта.'],
   [()=>has('failed to fetch')||has('networkerror')||has('load failed'),'Gemini серверіне қосылу мүмкін емес. Мектеп Wi-Fi сүзгісі немесе антивирус бөгеуі мүмкін — телефоннан интернет таратып көріңіз.','Нет связи с сервером Gemini. Возможно, блокирует школьный Wi-Fi (фильтр) или антивирус — попробуйте раздать интернет с телефона.'],
   [()=>has('referer')||has('referrer'),'Кілтке Google Cloud-та шектеу қойылған (referrer). Жаңа кілт жасаңыз: aistudio.google.com → Get API key.','У ключа стоит ограничение в Google Cloud (referrer). Создайте новый ключ: aistudio.google.com → Get API key.'],
   [()=>has('api key not valid')||has('api_key_invalid')||has('invalid api key'),'Кілт қате немесе толық көшірілмеген. Кілтті aistudio.google.com-нан қайта көшіріңіз (AIza… басталады).','Ключ неверный или скопирован не полностью. Скопируйте его заново с aistudio.google.com (начинается с AIza…).'],
@@ -225,7 +231,11 @@ async function gem(parts,tries=4){
   headers:{'content-type':'application/json','x-goog-api-key':$('key').value.trim()},
   body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
  const j=await r.json().catch(()=>({}));
- if((r.status==429||r.status==503)&&tries>1){prog('⏳ 30s…');await new Promise(z=>setTimeout(z,30000));return gem(parts,tries-1)}
+ if(r.status==429||r.status==503){const det=j.error?.details||[],msg=j.error?.message||'',daily=/PerDay/i.test(JSON.stringify(det))||/per day/i.test(msg),zero=/limit:\s*0\b/.test(msg);
+  if(r.status==429&&(daily||zero)){const er=Error(msg||'quota');er.status=429;er.daily=daily;er.zero=zero;throw er}
+  if(tries>1){const rd=det.find(d=>d.retryDelay)?.retryDelay;const w=rd?Math.min(90,Math.max(5,Math.ceil(parseFloat(rd))+1)):30;
+   for(let s=w;s>0;s--){prog(`⏳ ${r.status==429?(L=='kk'?'Кілттің минуттық лимиті толды, күтеміз':'Минутный лимит ключа исчерпан, ждём'):(L=='kk'?'Gemini қазір бос емес, күтеміз':'Gemini перегружен, ждём')} — ${s} с (${5-tries}/3)`);await sleep(1000)}
+   return gem(parts,tries-1)}}
  if(!r.ok){const er=Error(j.error?.message||('HTTP '+r.status));er.status=r.status;throw er}
  return JSON.parse((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^```json|```$/g,''))}
 const TRP=off=>`Это фрагмент аудиозаписи школьного урока в Казахстане (начинается с ${fmt(off)} урока). Речь на казахском и/или русском языке.
@@ -319,10 +329,10 @@ function render(r){
  ${r.ksp_notes?.length?`<h3>${t('hKspQ')}</h3><ul>${li(r.ksp_notes)}</ul>`:''}
  ${obsHTML(r)}
  <details class="noprint" style="margin-top:12px"><summary>${t('hTr')}</summary><div class="box" style="max-height:400px">${(r._lines||[]).map(l=>`<div><span class="mut">${fmt(l.t)}</span> ${l.s=='?'?'':`<span class="sp s${l.s}">${t(l.s)}</span>`}${esc(l.x)}</div>`).join('')}</div></details>
- <div class="row noprint"><button onclick="print()">${t('print')}</button><button class="sec" id="dlA">${t('dlA')}</button><button class="sec" id="dlT">${t('dlT')}</button>${r.obs159?.length?`<button id="dlO">⬇ Бақылау парағы №159 (Word)</button>`:''}</div>`;
+ <div class="row noprint"><button onclick="print()">${t('print')}</button><button class="sec" id="dlA">${t('dlA')}</button><button class="sec" id="dlT">${t('dlT')}</button>${r.obs159?.length?`<button id="dlO">⬇ Бақылау парағы №159 (Word)</button><button class="sec" id="sendO">${SL().send}</button>`:''}</div><div id="sendBox" class="hide" style="margin-top:10px"></div>`;
  $('rep').classList.remove('hide');
  $('dlA').onclick=()=>audio?dl(audio,'urok-audio.'+(audio.name?.split('.').pop()||'webm')):alert(t('needAudio'));
- if($('dlO'))$('dlO').onclick=()=>obsDocx(r).catch(e=>alert(why(e)));
+ if($('dlO'))$('dlO').onclick=()=>obsDocx(r).catch(e=>alert(why(e)));if($('sendO'))$('sendO').onclick=()=>openSend(r);
  $('dlT').onclick=()=>dl(new Blob([(r._lines||[]).map(l=>`[${fmt(l.t)}] ${l.s=='?'?'':t(l.s)+': '}${l.x}`).join('\n')],{type:'text/plain'}),'stenogramma.txt');
 }
 const C159=[[5, "оқыту мақсаттарына (күтілетін нәтижелерге) сәйкес келеді"], [6, "нақты және барлық білім алушылар (тәрбиеленушілер) үшін қолжетімді"], [7, "сабақ белгіленген уақытта өткізіледі, регламент сақталады. Қатысушылардың белсенді қатысуына (пікір білдіруге, сұрақтар қоюға) мүмкіндігі бар."], [9, "мақсатқа және күтілетін нәтижелерге сәйкес келеді"], [10, "жас ерекшеліктеріне сәйкес келеді"], [11, "білім беру қажеттіліктеріне сәйкес келеді"], [13, "мақсатқа және күтілетін нәтижелерге сәйкес келеді"], [14, "жас ерекшеліктеріне сәйкес келеді"], [15, "сабақтың (оқу сабағының, іс-шараның) барлық кезеңдерінде білім алушыларды (тәрбиеленушілерді) өзін-өзі бағалау процесіне тарту жоспарланады"], [18, "терминдер мен ұғымдарды жүйелі және өзара байланысты меңгеру көрініс табады"], [19, "әртүрлі дереккөздерден ақпаратты іздеу, алу және түсіндіру дағдыларын дамытуға бағытталған тапсырмалар қолданылады"], [20, "білім алушылар материалды практикалық қолдану тәсілдерін анықтауға тартылады"], [22, "ЦБР жеке қажеттіліктерді ескере отырып пайдаланылады"], [24, "оқыту әдістері білім алушылардың (тәрбиеленушілердің) өзара әрекеттесуіне ықпал етеді"], [25, "білім беру қажеттіліктері мен жеке ерекшеліктері ескеріледі"], [26, "тапсырмалар мен ресурстарды саралау білім беру қажеттіліктеріне сәйкес келеді (оның ішінде оқу нәтижелері төмен білім алушылар үшін қосымша нұсқаулар беріледі)"], [27, "сабақтың барлық кезеңдерінде білім алушылардың тақырыпқа танымдық қызығушылығын арттыру тәсілдерін қолданады (іс-әрекет түрлерін ауыстыру, эмоционалдылық, көзбен байланыс орнату, есімімен атау)"], [29, "сабақтың (оқу сабағының, іс-шараның) құрылымы сақталады, бұл ретте педагог білім алушылардың (тәрбиеленушілердің) қажеттіліктеріне сәйкес өзгерістер енгізу қажеттілігіне икемді әрекет етеді"], [30, "уақыт ұтымды бөлінеді (тайм-менеджмент сақталады)"], [31, "барлық білім алушылардың (тәрбиеленушілердің) сабаққа қатысуы қамтамасыз етіледі"], [32, "педагог пен білім алушылардың (тәрбиеленушілердің) сауатты сөйлеу (балама коммуникация) теңгерімі сақталады"], [34, "жеке ерекшеліктері мен қажеттіліктерін ескере отырып, өзара әрекеттесудің әртүрлі формаларын қолдануда теңгерім (ұтымдылық) сақталады (топтық жұмыс кезінде рөлдер бөлінеді)"], [35, "білім алушылар (тәрбиеленушілер) талқылауларға белсенді қатысады"], [38, "білім алушылар (тәрбиеленушілер) білімді қоғамның, экологияның және елдің дамуымен байланыстыра отырып, өз оқуының практикалық және әлеуметтік маңыздылығын сезінеді"], [39, "білім алушылар (тәрбиеленушілер) саналы тәртіпті көрсетеді, кешікпейді, дресс-кодты сақтайды, бір-бірінің жеке шекараларын құрметтейді"], [40, "тапсырмаларды орындау кезінде академиялық адалдықты қамтамасыз ете отырып, \"Еңбегі адал\" қағидаты сақталады"], [41, "білім алушылар (тәрбиеленушілер) мемлекеттік рәміздерге, тілге және ұлттық дәстүрлерге терең құрмет көрсетеді, туған мәдениетіне қызығушылықпен бойлайды."], [44, "бағалау әдістері, құралдары барлық білім алушылардың (тәрбиеленушілердің) сабақтың (оқу сабағының, іс-шараның) мақсаттары мен күтілетін нәтижелеріне қол жеткізуіне ықпал етеді"], [45, "уақтылы кері байланыс, дағдыларды дамыту бойынша ұсынымдар беріледі (қажет болған жағдайда бағалау құралдарын пайдалана отырып)"], [46, "сабақтың (оқу сабағының, іс-шараның) барлық кезеңдерінде өзін-өзі бағалауға мүмкіндік береді"], [47, "рефлексия сабақтың мақсаттары мен күтілетін нәтижелеріне сәйкес келеді, дағдыларды дамыту жоспарланады"], [50, "сабақты (оқу сабағын, іс-шараны) бағалау білім алушылардың мақсаттарға (күтілетін нәтижелерге) қол жеткізуі негізінде жүргізіледі"], [51, "Сабақ (оқу сабағы, іс-шара) сапасын бағалау негізінде және практиканы дамыту бойынша бағыттар мен нақты іс-әрекеттер айқындалады"]];
@@ -336,7 +346,7 @@ function obsHTML(r){if(!r.obs159?.length)return'';const m={};r.obs159.forEach(o=
  <div class="box" style="max-height:420px"><table style="width:100%;border-collapse:collapse;font-size:13px">${rows}</table></div>
  ${r.obs_recs?`<p><b>Ұсыныстар:</b> ${esc(r.obs_recs)}</p>`:''}`}
 const loadJS=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-async function obsDocx(r){
+async function obsDocx(r,H=hdr(),G={}){
  if(!window.JSZip)await loadJS('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
  const z=await JSZip.loadAsync(await (await fetch(TPL159)).arrayBuffer());
  const doc=new DOMParser().parseFromString(await z.file('word/document.xml').async('string'),'application/xml');
@@ -349,15 +359,21 @@ async function obsDocx(r){
   if(center){let ppr=kids(p,'pPr')[0];if(!ppr){ppr=E('pPr');p.insertBefore(ppr,p.firstChild)}kids(ppr,'jc').forEach(x=>ppr.removeChild(x));const j=E('jc');j.setAttributeNS(W,'w:val','center');const rp=kids(ppr,'rPr')[0]||kids(ppr,'sectPr')[0]||kids(ppr,'pPrChange')[0];rp?ppr.insertBefore(j,rp):ppr.appendChild(j)}p.appendChild(run(text,center))};
  const add=(tc,text)=>{if(!text)return;const p=E('p');p.appendChild(run(text));tc.appendChild(p)};
  const T=doc.getElementsByTagNameNS(W,'tbl'),R=t=>kids(t,'tr'),C=tr=>kids(tr,'tc');
- const h=R(T[0]);put(C(h[0])[1],$('teacher').value);put(C(h[0])[3],$('obsName').value);put(C(h[1])[1],$('tPos').value);put(C(h[1])[3],$('obsPos').value);
- put(C(h[2])[1],$('subject').value);put(C(h[3])[1],$('school').value);put(C(h[3])[3],new Date().toLocaleDateString('ru-RU'));
- const b=R(T[1]);add(C(b[0])[0],r.obs_goals);add(C(b[1])[0],r.obs_topic||$('topic').value);
+ const h=R(T[0]);put(C(h[0])[1],H.t);put(C(h[0])[3],H.o);put(C(h[1])[1],H.tp);put(C(h[1])[3],H.op);
+ put(C(h[2])[1],H.s);put(C(h[3])[1],H.sc);put(C(h[3])[3],H.d);
+ const b=R(T[1]);add(C(b[0])[0],r.obs_goals);add(C(b[1])[0],r.obs_topic||H.tc);
  const m={};(r.obs159||[]).forEach(o=>m[o.n]=o);const col=[0,0,0,0];let sum=0;
  C159.forEach((c,i)=>{const o=m[i+1];if(!o||o.v==null)return;const v=Math.max(0,Math.min(3,+o.v));const cs=C(b[c[0]]);put(cs[cs.length-4+v],'✓',1);col[v]+=v;sum+=v});
  const tot=C(b[52]);col.forEach((x,v)=>put(tot[tot.length-4+v],x,1));const j=C(b[53]);put(j[j.length-1],sum,1);
  add(C(b[54])[0],r.obs_recs);
+ const BP=[...doc.getElementsByTagNameNS(W,'body')[0].childNodes].filter(x=>x.localName=='p'),ptx=p=>p.textContent||'';
+ const lab=k=>BP.find(p=>ptx(p).includes(k)),prevP=p=>{let x=p&&p.previousSibling;while(x&&x.localName!='p')x=x.previousSibling;return x};
+ const pO=prevP(lab('Бақылаушының қолы')),pT=prevP(lab('Педагогтің қолы')),pA=lab('Таныстым');
+ if(G.o&&pO)await docxImg(z,doc,pO,await sigPNG(G.o),1);if(pO&&H.o)pO.appendChild(run('   '+H.o));
+ if(G.t&&pT){await docxImg(z,doc,pT,await sigPNG(G.t),2);pT.appendChild(run('   '+H.t))}
+ if(G.td&&pA)pA.appendChild(run('   '+G.td));
  z.file('word/document.xml',new XMLSerializer().serializeToString(doc));
- dl(await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),`bakylau-paragy-159-${($('teacher').value||'mugalim').replace(/\s+/g,'_')}.docx`)}
+ dl(await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),`bakylau-paragy-159-${(H.t||'mugalim').replace(/\s+/g,'_')}${G.t?'-qoly':''}.docx`)}
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
 
 /* ---------- история ---------- */
@@ -366,6 +382,79 @@ function save(r){const h=JSON.parse(LS.uHist||'[]'),sc=r.scores||[];
  LS.uHist=JSON.stringify(h.slice(-100));hist()}
 function hist(){const h=JSON.parse(LS.uHist||'[]');
  $('hist').innerHTML=h.length?`<table><tr><th>${t('date')}</th><th>${L=='kk'?'Мұғалім':'Учитель'}</th><th>${t('topic')}</th><th>${t('kspMatch')}</th><th>${t('avg')}</th></tr>${h.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.who)}</td><td>${esc(x.topic)}</td><td>${x.m??'—'}%</td><td>${x.a??'—'}</td></tr>`).join('')}</table>`:`<p class="mut">${t('noData')}</p>`}
+/* ---------- 159: мұғалімге қол қоюға жіберу (серверсіз, деректер сілтеме ішінде) ---------- */
+const sleep=ms=>new Promise(z=>setTimeout(z,ms));
+const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+async function pack(o){const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return b64u.enc(new Uint8Array(await new Response(st).arrayBuffer()))}
+async function unpack(s){const st=new Blob([b64u.dec(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text())}
+const SW=400,SH=150;
+const sigEnc=S=>S.map(st=>{const o=[st[0][0],st[0][1]];for(let i=1;i<st.length;i++)o.push(st[i][0]-st[i-1][0],st[i][1]-st[i-1][1]);return o});
+const sigDec=E=>(E||[]).map(o=>{const st=[[o[0],o[1]]];for(let i=2;i<o.length;i+=2){const q=st[st.length-1];st.push([q[0]+o[i],q[1]+o[i+1]])}return st});
+function sigDraw(c,E,k){const S=sigDec(E);c.lineWidth=2.4*k;c.lineCap=c.lineJoin='round';c.strokeStyle='#1a2a6c';c.fillStyle='#1a2a6c';
+ S.forEach(st=>{c.beginPath();c.moveTo(st[0][0]*k,st[0][1]*k);if(st.length==1){c.arc(st[0][0]*k,st[0][1]*k,1.4*k,0,7);c.fill();return}st.forEach(p=>c.lineTo(p[0]*k,p[1]*k));c.stroke()})}
+function sigCanvas(E){const cv=document.createElement('canvas');cv.width=SW*2;cv.height=SH*2;cv.className='sigimg';sigDraw(cv.getContext('2d'),E,2);return cv}
+async function sigPNG(E){const cv=document.createElement('canvas');cv.width=SW*2;cv.height=SH*2;sigDraw(cv.getContext('2d'),E,2);
+ return new Uint8Array(await (await new Promise(ok=>cv.toBlob(ok,'image/png'))).arrayBuffer())}
+function sigPad(cv){cv.width=SW*2;cv.height=SH*2;const c=cv.getContext('2d');c.scale(2,2);c.lineWidth=2.4;c.lineCap=c.lineJoin='round';c.strokeStyle='#1a2a6c';
+ let S=[],cur=null;const pt=e=>{const b=cv.getBoundingClientRect();return [Math.round((e.clientX-b.left)*SW/b.width),Math.round((e.clientY-b.top)*SH/b.height)]};
+ cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cur=[pt(e)];S.push(cur);c.beginPath();c.arc(cur[0][0],cur[0][1],1.2,0,7);c.fill()};
+ cv.onpointermove=e=>{if(!cur)return;const p=pt(e),q=cur[cur.length-1];if(Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])<2)return;cur.push(p);c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(p[0],p[1]);c.stroke()};
+ cv.onpointerup=cv.onpointercancel=cv.onpointerleave=()=>{cur=null};
+ return {get:()=>S.length?sigEnc(S):null,clear:()=>{S=[];c.clearRect(0,0,SW,SH)}}}
+const hdr=()=>({t:$('teacher').value,tp:$('tPos').value,o:$('obsName').value,op:$('obsPos').value,s:$('subject').value,sc:$('school').value,tc:$('topic').value,d:new Date().toLocaleDateString('ru-RU')});
+const SL=()=>L=='kk'?{send:'✍ Мұғалімге қол қоюға жіберу',obsSig:'Бақылаушының қолы (міндетті емес)',clr:'Өшіру',mk:'🔗 Сілтеме жасау',
+ sendMsg:'Сілтемені мұғалімге WhatsApp / Telegram арқылы жіберіңіз. Мұғалім парақпен танысып, қол қояды да, сізге қайтарады.',share:'📤 Жіберу',copy:'📋 Көшіру',copied:'Көшірілді ✓',
+ hi:'Сабақты бақылау парағы (№159) — танысу және қол қою',tch:'Педагог',obs:'Бақылаушы',subj:'Пән',topic:'Тақырып',sch:'Ұйым',date:'Бақылау күні',
+ padT:'«Таныстым» — қолыңызды осы жерге қойыңыз (саусақпен немесе тышқанмен):',signBtn:'✅ Қол қою және завучқа қайтару',needSig:'Алдымен қол қойыңыз.',
+ backMsg:'Дайын! Енді осы сілтемені завучқа (бақылаушыға) жіберіңіз — ол қолыңыз бар парақты алады.',done:'✅ Педагог танысып, қол қойды',word:'⬇ Бақылау парағы №159 (Word, қолдармен)',
+ note:'Деректер серверге жіберілмейді — олар тек осы сілтеменің ішінде. Сілтемені тек сол мұғалімге жіберіңіз.',bad:'Сілтеме бүлінген немесе толық көшірілмеген.',back:'← Қосымшаға оралу',tFor:'Сізге бақылау парағы жіберілді.'}
+:{send:'✍ Отправить учителю на подпись',obsSig:'Подпись наблюдателя (необязательно)',clr:'Стереть',mk:'🔗 Создать ссылку',
+ sendMsg:'Отправьте ссылку учителю через WhatsApp / Telegram. Учитель ознакомится, подпишет и вернёт вам.',share:'📤 Отправить',copy:'📋 Копировать',copied:'Скопировано ✓',
+ hi:'Лист наблюдения урока (№159) — ознакомление и подпись',tch:'Педагог',obs:'Наблюдатель',subj:'Предмет',topic:'Тема',sch:'Организация',date:'Дата наблюдения',
+ padT:'«Ознакомлен(а)» — распишитесь здесь (пальцем или мышью):',signBtn:'✅ Подписать и вернуть завучу',needSig:'Сначала поставьте подпись.',
+ backMsg:'Готово! Теперь отправьте эту ссылку завучу (наблюдателю) — он получит лист с вашей подписью.',done:'✅ Педагог ознакомлен(а) и подписал(а)',word:'⬇ Лист наблюдения №159 (Word, с подписями)',
+ note:'Данные не отправляются на сервер — они только внутри этой ссылки. Отправляйте ссылку только этому учителю.',bad:'Ссылка повреждена или скопирована не полностью.',back:'← Вернуться в приложение',tFor:'Вам отправлен лист наблюдения.'};
+function shareBox(el,url,msg,title){const s=SL(),txt=title+'\n'+url;
+ el.innerHTML=`<p>${msg}</p><div class="row">${navigator.share?`<button class="shN">${s.share}</button>`:''}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">WhatsApp</a><a class="btn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}">Telegram</a><button class="sec shC">${s.copy}</button></div><input class="shU" readonly style="margin-top:8px;font-size:12px"><p class="mut">${s.note}</p>`;
+ el.querySelector('.shU').value=url;const sn=el.querySelector('.shN');if(sn)sn.onclick=()=>navigator.share({title,text:title,url}).catch(()=>{});
+ el.querySelector('.shC').onclick=async e=>{try{await navigator.clipboard.writeText(url)}catch(_){const i=el.querySelector('.shU');i.select();document.execCommand('copy')}e.target.textContent=s.copied};el.classList.remove('hide')}
+function openSend(r){const s=SL(),box=$('sendBox');if(!box)return;
+ box.innerHTML=`<p><b>${s.obsSig}</b></p><canvas class="sigpad" id="padO"></canvas><div class="row"><button class="sec" id="clrO">${s.clr}</button><button id="mkO">${s.mk}</button></div><div id="shareO" class="hide"></div>`;
+ box.classList.remove('hide');const pad=sigPad($('padO'));$('clrO').onclick=pad.clear;
+ $('mkO').onclick=async()=>{try{const p={v:1,h:hdr(),r:{o:r.obs159.map(o=>[o.n,o.v??null,o.c||'']),g:r.obs_goals||'',tp:r.obs_topic||'',rec:r.obs_recs||''},so:pad.get()};
+  const url=location.origin+location.pathname+'#s159='+await pack(p);shareBox($('shareO'),url,s.sendMsg,(L=='kk'?'Бақылау парағы №159 — ':'Лист наблюдения №159 — ')+(p.h.t||''))}catch(e){alert(why(e))}};
+ box.scrollIntoView({behavior:'smooth',block:'nearest'})}
+let SV=null;
+async function signView(){const m=location.hash.match(/^#s159(r?)=([\w-]+)/);if(!m)return;const ret=!!m[1];let P;
+ try{P=await unpack(m[2])}catch(e){P=null}
+ document.querySelectorAll('main>section').forEach(x=>x.classList.add('hide'));
+ let sv=$('signView');if(!sv){sv=document.createElement('section');sv.className='card';sv.id='signView';document.querySelector('main').prepend(sv)}
+ const r=P?{obs159:(P.r.o||[]).map(([n,v,c])=>({n,v,c})),obs_goals:P.r.g,obs_topic:P.r.tp,obs_recs:P.r.rec}:null;
+ SV=()=>{const s=SL();if(!P){sv.innerHTML=`<p>${s.bad}</p><a href="${location.pathname}">${s.back}</a>`;return}const h=P.h;
+  sv.innerHTML=`<h2>📋 ${s.hi}</h2>${ret?`<p class="okbar">${s.done}: ${esc(P.td||'')}</p>`:`<p class="mut">${s.tFor}</p>`}
+  <table><tr><td>${s.tch}</td><td><b>${esc(h.t)}</b> ${esc(h.tp)}</td></tr><tr><td>${s.obs}</td><td>${esc(h.o)} ${esc(h.op)}</td></tr><tr><td>${s.subj}</td><td>${esc(h.s)}</td></tr><tr><td>${s.topic}</td><td>${esc(h.tc)}</td></tr><tr><td>${s.sch}</td><td>${esc(h.sc)}</td></tr><tr><td>${s.date}</td><td>${esc(h.d)}</td></tr></table>
+  ${obsHTML(r)}<div class="sigs" id="sigs"></div>
+  ${ret?'':`<p style="margin-top:14px"><b>${s.padT}</b></p><canvas class="sigpad" id="padT"></canvas><div class="row"><button class="sec" id="clrT">${s.clr}</button><button id="signT">${s.signBtn}</button></div><div id="shareT" class="hide"></div>`}
+  <div class="row"><button class="sec" id="wordS">${s.word}</button></div><p><a href="${location.pathname}">${s.back}</a></p>`;
+  const sg=$('sigs');const addS=(lab,E,who)=>{if(!E)return;const d=document.createElement('div');d.innerHTML=`<div class="mut">${lab}: ${esc(who||'')}</div>`;d.appendChild(sigCanvas(E));sg.appendChild(d)};
+  addS(s.obs,P.so,h.o);addS(s.tch,P.st,h.t);
+  $('wordS').onclick=()=>obsDocx(r,{...h},{o:P.so,t:P.st,td:P.td}).catch(e=>alert(why(e)));
+  if(!ret){const pad=sigPad($('padT'));$('clrT').onclick=pad.clear;
+   $('signT').onclick=async()=>{const E=pad.get();if(!E)return alert(s.needSig);P.st=E;P.td=new Date().toLocaleDateString('ru-RU');
+    const url=location.origin+location.pathname+'#s159r='+await pack(P);shareBox($('shareT'),url,s.backMsg,(L=='kk'?'Қол қойылған бақылау парағы №159 — ':'Подписанный лист наблюдения №159 — ')+(h.t||''));
+    $('signT').disabled=true;$('wordS').onclick=()=>obsDocx(r,{...h},{o:P.so,t:P.st,td:P.td}).catch(e=>alert(why(e)))}}};
+ SV()}
+async function docxImg(z,doc,p,png,id){const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ z.file(`word/media/sig${id}.png`,png);
+ const rp='word/_rels/document.xml.rels';let rels=await z.file(rp).async('string');
+ rels=rels.replace('</Relationships>',`<Relationship Id="rIdSig${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/sig${id}.png"/></Relationships>`);z.file(rp,rels);
+ let ct=await z.file('[Content_Types].xml').async('string');if(!/Extension="png"/i.test(ct)){ct=ct.replace('<Default ','<Default Extension="png" ContentType="image/png"/><Default ');z.file('[Content_Types].xml',ct)}
+ const cx=1463040,cy=548640,x=`<w:r xmlns:w="${W}"><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${900+id}" name="sig${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${900+id}" name="sig${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdSig${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+ p.appendChild(doc.importNode(new DOMParser().parseFromString(x,'application/xml').documentElement,true))}
+window.onLang=()=>{if(SV)SV()};
+signView();
+
 setL(L);
 </script>
 </body>
