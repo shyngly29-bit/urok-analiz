@@ -186,25 +186,26 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 /* ---------- 3. Анализ ---------- */
 {const h=new URLSearchParams(location.hash.slice(1));if(h.get('k')){LS.uKey=h.get('k');history.replaceState(null,'',location.pathname+location.search)}}
-$('key').value=LS.uKey||'';const setModel=v=>{const s=$('model');if(v&&![...s.options].some(o=>o.value==v))s.add(new Option(v,v));s.value=v||s.options[0].value};setModel(LS.eModel);$('model').onchange=()=>LS.eModel=$('model').value;
+$('key').value=LS.uKey||'';const setModel=v=>{const s=$('model');if(v&&![...s.options].some(o=>o.value==v))s.add(new Option(v,v));s.value=v||s.options[0].value};setModel(LS.eModel);$('model').onchange=()=>{LS.eModel=$('model').value;if($('go').disabled){RUN++;if(AC)AC.abort();prog('🔄 '+(L=='kk'?'Модель ауыстырылды — талдау жаңа модельмен жалғасады…':'Модель сменена — анализ продолжается на новой…'))}};
 $('mkLink').onclick=async()=>{const k=$('key').value.trim();if(!k)return alert('Gemini кілтін енгізіңіз / Введите ключ Gemini');LS.uKey=k;
  const u=location.origin+location.pathname+'#k='+encodeURIComponent(k);try{await navigator.clipboard.writeText(u);$('lkInfo').textContent=' ✔ Сілтеме көшірілді — тек өз мұғалімдеріңізге жіберіңіз / Ссылка скопирована — отправляйте только своим учителям'}catch(e){prompt('Сілтеме / Ссылка:',u)}};
 const prog=m=>$('prog').textContent=m;
+let RUN=0,AC=null,cacheA=null,cacheP={};const SWX=()=>Object.assign(Error('switched'),{switched:1});
 $('go').onclick=async()=>{
  const key=$('key').value.trim();LS.uKey=key;LS.eModel=$('model').value.trim();
  if(!audio&&!lines.length)return alert(t('needAudio'));
  if(!key){if(!lines.length)return alert(t('needKey'));return show(offline())}
- $('go').disabled=true;
+ $('go').disabled=true;const id=++RUN;if(audio!==cacheA){cacheA=audio;cacheP={}}
  try{
   if(audio){prog(t('decoding'));const pcm=await toPCM(audio);durS=pcm.length/SR8;const CH=SR8*900;lines=[];ecoT=0;ecoS=0;
    for(let i=0,n=Math.ceil(pcm.length/CH);i<n;i++){prog(`${t('part')} ${i+1}/${n}…`);const off=i*900;
     const b64=await toB64(wav(pcm.subarray(i*CH,(i+1)*CH)));
-    const o=await gem([{inline_data:{mime_type:'audio/wav',data:b64}},{text:TRP(off)}]);
+    const o=cacheP[i]??=await gem([{inline_data:{mime_type:'audio/wav',data:b64}},{text:TRP(off)}]);
     ecoT+=+o.tt||0;ecoS+=+o.st||0;
     [['q','T','❓ '],['a','S',''],['ev','T','▸ ']].forEach(([k,s,p])=>(o[k]||[]).forEach(z=>lines.push({t:off+(+z.t||0),s,x:p+(z.x||'')})))}
    lines.sort((a,b)=>a.t-b.t)}
   prog(t('fin'));const r=await gem([{text:$('mode').value=='fest'?FEST():ANP()}]);r._dur=durS;r._lines=lines;show(r);prog('');
- }catch(e){prog(t('err')+why(e))}
+ }catch(e){if(id!==RUN||e.switched||e.name=='AbortError'){$('go').disabled=false;if(id!==RUN)return $('go').click();return}prog(t('err')+why(e))}
  $('go').disabled=false;
 };
 const SR8=6000;let ecoT=0,ecoS=0;
@@ -233,16 +234,16 @@ function why(e){const m=String(e&&e.message||e||''),kk=L=='kk',has=s=>m.toLowerC
   [()=>has('jszip')||has('159')||has('zip'),'Word шаблоны жүктелмеді.','Не загрузился шаблон Word.']];
  const h=R.find(x=>{try{return x[0]()}catch(_){return false}});
  return (h?(kk?h[1]:h[2]):(kk?'Белгісіз қате.':'Неизвестная ошибка.'))+F+' ['+m.slice(0,160)+']'}
-async function gem(parts,tries=4){
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value.trim()}:generateContent`,{method:'POST',
+async function gem(parts,tries=4){const id=RUN;AC=new AbortController();
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value.trim()}:generateContent`,{method:'POST',signal:AC.signal,
   headers:{'content-type':'application/json','x-goog-api-key':$('key').value.trim()},
   body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
- const j=await r.json().catch(()=>({}));
+ const j=await r.json().catch(()=>({}));if(id!==RUN)throw SWX();
  if(r.status==429||r.status==503){const det=j.error?.details||[],msg=j.error?.message||'',daily=/PerDay/i.test(JSON.stringify(det))||/per day/i.test(msg),zero=/limit:\s*0\b/.test(msg);
   if(r.status==429&&(daily||zero)){const er=Error(msg||'quota');er.status=429;er.daily=daily;er.zero=zero;throw er}
   if(tries>1){const rd=det.find(d=>d.retryDelay)?.retryDelay;const w=rd?Math.min(90,Math.max(5,Math.ceil(parseFloat(rd))+1)):30;
-   for(let s=w;s>0;s--){prog(`⏳ ${r.status==429?(L=='kk'?'Кілттің минуттық лимиті толды, күтеміз':'Минутный лимит ключа исчерпан, ждём'):(L=='kk'?'Gemini қазір бос емес, күтеміз':'Gemini перегружен, ждём')} — ${s} с (${5-tries}/3)`);await sleep(1000)}
-   return gem(parts,tries-1)}}
+   for(let s=w;s>0;s--){if(id!==RUN)throw SWX();prog(`⏳ ${r.status==429?(L=='kk'?'Кілттің минуттық лимиті толды, күтеміз':'Минутный лимит ключа исчерпан, ждём'):(L=='kk'?'Gemini қазір бос емес, күтеміз':'Gemini перегружен, ждём')} — ${s} с (${5-tries}/3)`);await sleep(1000)}
+   if(id!==RUN)throw SWX();return gem(parts,tries-1)}}
  if(!r.ok){const er=Error(j.error?.message||('HTTP '+r.status));er.status=r.status;throw er}
  return JSON.parse((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^```json|```$/g,''))}
 const TRP=off=>`Это фрагмент аудиозаписи школьного урока в Казахстане (с ${fmt(off)} урока), речь на казахском и/или русском. НЕ делай полную стенограмму. Верни КОРОТКИЙ JSON:
