@@ -399,10 +399,10 @@ function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(
 
 /* ---------- история ---------- */
 function save(r){const h=JSON.parse(LS.uHist||'[]'),sc=r.scores||[];
- h.push({d:new Date().toLocaleDateString(),who:$('teacher').value,topic:$('topic').value,m:r.ksp_match,a:sc.length?+(sc.reduce((a,x)=>a+(+x.v||0),0)/sc.length).toFixed(1):null,q:r.questions?.high_order});
+ h.push({d:new Date().toLocaleDateString(),who:$('teacher').value,topic:$('topic').value,m:r.ksp_match,s:r.student_talk??null,a:sc.length?+(sc.reduce((a,x)=>a+(+x.v||0),0)/sc.length).toFixed(1):null,q:r.questions?.high_order??null});
  LS.uHist=JSON.stringify(h.slice(-100));hist()}
 function hist(){const h=JSON.parse(LS.uHist||'[]');
- $('hist').innerHTML=h.length?`<table><tr><th>${t('date')}</th><th>${L=='kk'?'Мұғалім':'Учитель'}</th><th>${t('topic')}</th><th>${t('kspMatch')}</th><th>${t('avg')}</th></tr>${h.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.who)}</td><td>${esc(x.topic)}</td><td>${x.m??'—'}%</td><td>${x.a??'—'}</td></tr>`).join('')}</table>`:`<p class="mut">${t('noData')}</p>`}
+ $('hist').innerHTML=h.length?`<table><tr><th>${t('date')}</th><th>${L=='kk'?'Мұғалім':'Учитель'}</th><th>${t('topic')}</th><th>${t('kspMatch')}</th><th>${t('tS')}</th><th>${t('qh')}</th></tr>${h.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.who)}</td><td>${esc(x.topic)}</td><td>${x.m!=null?x.m+'%':'—'}</td><td>${x.s!=null?x.s+'%':'—'}</td><td>${x.q??'—'}</td></tr>`).join('')}</table>`:`<p class="mut">${t('noData')}</p>`}
 /* ---------- 159: мұғалімге қол қоюға жіберу (серверсіз, деректер сілтеме ішінде) ---------- */
 const sleep=ms=>new Promise(z=>setTimeout(z,ms));
 const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
