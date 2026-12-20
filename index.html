@@ -105,7 +105,7 @@ kk:{title:'📋 Сабақты ҚМЖ бойынша талдау',sub:'Мұға
  s2:'Сабақтың аудиосы',rec:'● Жазуды бастау',stop:'■ Тоқтату',dur:'ұзақтығы',talkT:'дауыс естілді',liveEmpty:'Мұнда сабақ мәтіні шығады…',
  liveHint:'Телефонды/ноутбукты сыныптың ортасына қойыңыз, жазу кезінде экранды өшірмеңіз. Google Chrome-да ашыңыз.',or:'немесе дайын аудио файлды жүктеңіз (mp3, m4a, wav):',
  s3:'Сабақты талдау',keyHint:'Мұғалім мен оқушыларды ажырату, оқушылардың жауаптарын түсіну үшін Gemini API кілті керек (тегін: aistudio.google.com → Get API key). Кілт тек осы браузерде сақталады. Кілтсіз — қарапайым талдау ғана.',
- analyze:'🔍 Сабақты талдау',rep:'📄 Сабақ туралы есеп',kspMatch:'ҚМЖ-ға сәйкестігі',tT:'мұғалім сөйледі',tS:'оқушылар сөйледі',q:'сұрақ',qh:'жоғары деңгейлі сұрақ',avg:'орташа балл',
+ analyze:'🔍 Сабақты талдау',rep:'📄 Сабақ туралы есеп',kspMatch:'ҚМЖ-ға сәйкестігі',tT:'мұғалім сөйледі',tS:'оқушылар сөйледі',q:'сұрақ',qh:'жоғары деңгейлі сұрақ',avg:'орташа балл (№159)',
  hSum:'Қорытынды',hStages:'ҚМЖ кезеңдері: жоспар және факт',hObj:'Оқу мақсаттарына жету',hStud:'Оқушылар: не айтты, қалай түсінді',good:'Жақсы жауаптар',mis:'Қате түсініктер / қиындықтар',
  hStr:'Мұғалімнің күшті жақтары',hGrow:'Даму аймақтары: нені жақсарту керек',method:'Әдіс',next:'Келесі сабақта',hTips:'Оқушылардың білімін арттыру үшін',hKspQ:'ҚМЖ-ға ескертулер',hScores:'Бағалау (1–10)',
  hHist:'📈 Мұғалімнің даму динамикасы',hTr:'Стенограмма',print:'🖨 Басып шығару / PDF',dlA:'⬇ Аудио',dlT:'⬇ Стенограмма',T:'Мұғалім',S:'Оқушы',
@@ -121,7 +121,7 @@ ru:{title:'📋 Анализ урока по КСП',sub:'Учитель заг�
  s2:'Аудио урока',rec:'● Начать запись',stop:'■ Остановить',dur:'длительность',talkT:'звучала речь',liveEmpty:'Здесь появится текст урока…',
  liveHint:'Положите телефон/ноутбук в центре класса, не выключайте экран во время записи. Открывайте в Google Chrome.',or:'или загрузите готовый аудиофайл (mp3, m4a, wav):',
  s3:'Анализ урока',keyHint:'Чтобы различать учителя и учеников и понимать ответы учеников, нужен ключ Gemini API (бесплатно: aistudio.google.com → Get API key). Ключ хранится только в этом браузере. Без ключа — только простой анализ.',
- analyze:'🔍 Анализировать урок',rep:'📄 Отчёт об уроке',kspMatch:'соответствие КСП',tT:'говорил учитель',tS:'говорили ученики',q:'вопросов',qh:'высокого порядка',avg:'средний балл',
+ analyze:'🔍 Анализировать урок',rep:'📄 Отчёт об уроке',kspMatch:'соответствие КСП',tT:'говорил учитель',tS:'говорили ученики',q:'вопросов',qh:'высокого порядка',avg:'средний балл (№159)',
  hSum:'Итог',hStages:'Этапы КСП: план и факт',hObj:'Достижение целей обучения',hStud:'Ученики: что говорили, как поняли',good:'Хорошие ответы',mis:'Ошибки / трудности',
  hStr:'Сильные стороны учителя',hGrow:'Зоны роста: что улучшить',method:'Метод',next:'На следующем уроке',hTips:'Как поднять знания учеников',hKspQ:'Замечания к КСП',hScores:'Оценки (1–10)',
  hHist:'📈 Динамика развития учителя',hTr:'Стенограмма',print:'🖨 Печать / PDF',dlA:'⬇ Аудио',dlT:'⬇ Стенограмма',T:'Учитель',S:'Ученик',
@@ -327,7 +327,7 @@ function render(r){
  const stat=(b,s)=>b==null?'':`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`;
  $('rep').innerHTML=`<h2>${t('rep')}</h2>
  <p>${L=='kk'?'Мұғалім':'Учитель'}: <b>${esc($('teacher').value||'—')}</b><br>${esc($('subject').value)} · ${esc($('topic').value)}<br>${t('date')}: ${new Date().toLocaleDateString()} · ${fmt(r._dur||0)}</p>
- <div class="stats">${stat(r.ksp_match!=null?r.ksp_match+'%':null,t('kspMatch'))}${stat(r.teacher_talk!=null?r.teacher_talk+'%':null,t('tT'))}${stat(r.student_talk!=null?r.student_talk+'%':null,t('tS'))}${stat(q.total,t('q'))}${stat(q.high_order,t('qh'))}${sc.length?stat(avg,t('avg')):''}</div>
+ <div class="stats">${stat(r.ksp_match!=null?r.ksp_match+'%':null,t('kspMatch'))}${stat(r.teacher_talk!=null?r.teacher_talk+'%':null,t('tT'))}${stat(r.student_talk!=null?r.student_talk+'%':null,t('tS'))}${stat(q.total,t('q'))}${stat(q.high_order,t('qh'))}${o159avg(r)!=null?stat(o159avg(r)+' / 3',t('avg')):''}</div>
  ${r._note?`<p class="mut">⚠ ${esc(r._note)}</p>`:''}<h3>${t('hSum')}</h3><p>${esc(r.summary)}</p>
  ${sc.length?`<h3>${t('hScores')}</h3>`+sc.map(x=>`<div class="sc"><div>${esc(x.k)}<div class="bar"><i style="width:${x.v*10}%;background:${x.v>=7?'var(--ok)':x.v>=5?'var(--mid)':'var(--bad)'}"></i></div></div><b>${esc(x.v)}</b></div>`).join(''):''}
  <h3>${t('hStages')}</h3>${(r.stages||[]).map(s=>`<div class="it"><span class="dot ${stc(s.status)}"></span><div><b>${esc(s.stage)}</b> ${esc(s.planned)}${s.fact?`<div>→ ${esc(s.fact)}</div>`:''}<div class="mut">${t(s.status)||''} ${s.time?'· '+esc(s.time):''}</div></div></div>`).join('')}
@@ -389,10 +389,11 @@ function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(
 
 /* ---------- история ---------- */
 function save(r){const h=JSON.parse(LS.uHist||'[]'),sc=r.scores||[];
- h.push({d:new Date().toLocaleDateString(),who:$('teacher').value,topic:$('topic').value,m:r.ksp_match,s:r.student_talk??null,a:sc.length?+(sc.reduce((a,x)=>a+(+x.v||0),0)/sc.length).toFixed(1):null,q:r.questions?.high_order??null});
+ h.push({d:new Date().toLocaleDateString(),who:$('teacher').value,topic:$('topic').value,m:r.ksp_match,s:r.student_talk??null,a:o159avg(r),q:r.questions?.high_order??null});
  LS.uHist=JSON.stringify(h.slice(-100));hist()}
+function o159avg(r){const v=(r.obs159||[]).map(o=>o.v).filter(v=>v!=null&&v!=='').map(Number).filter(v=>!isNaN(v));return v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):null}
 function hist(){const h=JSON.parse(LS.uHist||'[]');
- $('hist').innerHTML=h.length?`<table><tr><th>${t('date')}</th><th>${L=='kk'?'Мұғалім':'Учитель'}</th><th>${t('topic')}</th><th>${t('kspMatch')}</th><th>${t('tS')}</th><th>${t('qh')}</th></tr>${h.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.who)}</td><td>${esc(x.topic)}</td><td>${x.m!=null?x.m+'%':'—'}</td><td>${x.s!=null?x.s+'%':'—'}</td><td>${x.q??'—'}</td></tr>`).join('')}</table>`:`<p class="mut">${t('noData')}</p>`}
+ $('hist').innerHTML=h.length?`<table><tr><th>${t('date')}</th><th>${L=='kk'?'Мұғалім':'Учитель'}</th><th>${t('topic')}</th><th>${t('kspMatch')}</th><th>${t('avg')}</th><th>${t('tS')}</th><th>${t('qh')}</th></tr>${h.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.who)}</td><td>${esc(x.topic)}</td><td>${x.m!=null?x.m+'%':'—'}</td><td>${x.a!=null?x.a+' / 3':'—'}</td><td>${x.s!=null?x.s+'%':'—'}</td><td>${x.q??'—'}</td></tr>`).join('')}</table>`:`<p class="mut">${t('noData')}</p>`}
 /* ---------- 159: мұғалімге қол қоюға жіберу (серверсіз, деректер сілтеме ішінде) ---------- */
 const sleep=ms=>new Promise(z=>setTimeout(z,ms));
 const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
